@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RenuRetinaCare</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:       #0e8c7a;
+  --teal2:      #0fa892;
+  --teal-dark:  #096b5d;
+  --teal-light: #e4f5f2;
+  --teal-mid:   #b8e8e2;
+  --white:      #ffffff;
+  --ice:        #f4faf9;
+  --border:     #d8ecea;
+  --ink:        #1a2e2c;
+  --muted:      #6b8f8b;
+  --red:        #c0392b; --red-bg:#fdf0ef; --red-b:#f5c0bc;
+  --yellow:     #9a7100; --yel-bg:#fffbea; --yel-b:#f0d878;
+  --orange:     #b85010; --ora-bg:#fff4ec; --ora-b:#f5c898;
+  --green:      #1a7a55; --grn-bg:#edf7f3; --grn-b:#a3d9c1;
+  --grey:       #4a5568; --gry-bg:#f0f0f0; --gry-b:#c0c8d0;
+  --shadow:     0 2px 16px rgba(14,140,122,0.10);
+  --shadow-lg:  0 8px 40px rgba(14,140,122,0.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:16px;}
+body{font-family:'Nunito',sans-serif;background:var(--ice);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+
+/* ── LOGIN ── */
+#login-screen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;background:linear-gradient(145deg,#064e44,#0e8c7a,#0fa892);
+  padding:20px;
+}
+.login-card{
+  background:var(--white);border-radius:24px;padding:40px 36px;
+  width:100%;max-width:400px;box-shadow:var(--shadow-lg);
+  animation:fadeIn .4s ease;
+}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-eye{
+  width:72px;height:72px;border-radius:20px;margin:0 auto 12px;
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  display:flex;align-items:center;justify-content:center;font-size:34px;
+  box-shadow:0 4px 20px rgba(14,140,122,0.35);
+}
+.login-title{font-family:'Playfair Display',serif;font-size:26px;color:var(--teal-dark);}
+.login-sub{font-size:13px;color:var(--muted);margin-top:4px;}
+.login-err{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b);border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:none;}
+
+/* ── APP SHELL ── */
+#app{display:none;}
+
+/* ── HEADER ── */
+.hdr{
+  background:linear-gradient(135deg,var(--teal-dark),var(--teal));
+  padding:0 20px;height:58px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:300;
+  box-shadow:0 2px 12px rgba(14,140,122,0.3);
+}
+.hdr-logo{display:flex;align-items:center;gap:10px;}
+.hdr-icon{
+  width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,0.18);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.hdr-name{font-family:'Playfair Display',serif;font-size:18px;color:#fff;line-height:1.1;}
+.hdr-sub{font-size:9px;color:rgba(255,255,255,0.65);letter-spacing:.08em;text-transform:uppercase;}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.sync-pill{
+  font-size:11px;padding:4px 10px;border-radius:20px;
+  background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.8);
+  display:flex;align-items:center;gap:5px;
+}
+.sdot{width:6px;height:6px;border-radius:50%;background:#aaa;}
+.sdot.ok{background:#4ade80;animation:pulse 2s infinite;}
+.sdot.busy{background:#fbbf24;}
+.sdot.err{background:#f87171;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.hdr-user{font-size:12px;color:rgba(255,255,255,0.75);display:flex;align-items:center;gap:6px;}
+.btn-logout{background:rgba(255,255,255,0.12);border:none;color:#fff;font-size:12px;padding:5px 10px;border-radius:7px;cursor:pointer;font-family:'Nunito',sans-serif;}
+.add-patient-btn{background:#fff;border:none;color:var(--teal-dark);font-size:13px;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(0,0,0,0.15);transition:transform .15s,box-shadow .15s;-webkit-appearance:none;}
+.add-patient-btn:active{transform:scale(.95);}
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:var(--white);border-top:1px solid var(--border);
+  display:flex;box-shadow:0 -2px 12px rgba(0,0,0,0.07);
+}
+.bnav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:8px 4px 10px;cursor:pointer;transition:background .15s;
+  border:none;background:none;font-family:'Nunito',sans-serif;
+  -webkit-appearance:none;position:relative;
+}
+.bnav-item:active{background:var(--teal-light);}
+.bnav-icon{font-size:20px;line-height:1;}
+.bnav-label{font-size:10px;font-weight:600;margin-top:3px;color:var(--muted);}
+.bnav-item.active .bnav-label{color:var(--teal);}
+.bnav-item.active .bnav-icon{filter:drop-shadow(0 0 3px rgba(14,140,122,0.5));}
+.bnav-badge{
+  position:absolute;top:4px;right:calc(50% - 18px);
+  background:var(--red);color:#fff;border-radius:20px;
+  font-size:9px;font-weight:700;padding:1px 5px;
+}
+.bnav-add{
+  background:linear-gradient(135deg,var(--teal),var(--teal2)) !important;
+  border-radius:14px;margin:6px 4px;flex:0 0 56px;
+}
+.bnav-add .bnav-icon{font-size:22px;}
+.bnav-add .bnav-label{color:#fff !important;font-weight:700;}
+
+/* ── MAIN ── */
+.main{padding:16px 16px 80px;}
+.section{display:none;}
+.section.active{display:block;}
+
+/* ── FAB ── */
+.fab{
+  position:fixed;right:18px;bottom:74px;z-index:250;
+  width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  border:none;color:#fff;font-size:26px;cursor:pointer;
+  box-shadow:0 4px 18px rgba(14,140,122,0.45);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s,box-shadow .2s;
+  -webkit-appearance:none;
+}
+.fab:active{transform:scale(.93);}
+
+/* ── CARDS ── */
+.card{background:var(--white);border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;}
+.card-hdr{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;}
+.card-body{padding:16px;}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.stat{
+  background:var(--white);border-radius:12px;border:1px solid var(--border);
+  padding:14px 16px;box-shadow:var(--shadow);border-left:4px solid var(--teal);
+}
+.stat-n{font-family:'Playfair Display',serif;font-size:28px;line-height:1;}
+.stat-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:3px;}
+
+/* ── STATUS PILLS ── */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+.p-overdue {background:var(--red-bg); color:var(--red);  border:1px solid var(--red-b);}
+.p-week    {background:var(--yel-bg); color:var(--yellow);border:1px solid var(--yel-b);}
+.p-month   {background:var(--ora-bg); color:var(--orange);border:1px solid var(--ora-b);}
+.p-ok      {background:var(--grn-bg); color:var(--green); border:1px solid var(--grn-b);}
+.p-inactive{background:var(--gry-bg); color:var(--grey);  border:1px solid var(--gry-b);}
+
+.sev-mild        {background:#e8f5e9;color:#1b5e20;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700;}
+.sev-moderate    {background:#fff8e1;color:#7a5000;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700;}
+.sev-severe      {background:#fde8e8;color:#9b1c1c;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700;}
+.sev-proliferative{background:#f3e5f5;color:#6a1b9a;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700;}
+.sev-verysevere  {background:#fce4ec;color:#880e4f;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700;}
+.sev-highrisk    {background:#fff0f0;color:#7f0000;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700;border:1px solid #ffb3b3;}
+.sev-endstage    {background:#2d0000;color:#ff9999;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700;}
+.sev-nodr        {background:#e8f5e9;color:#1b5e20;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700;}
+.visit-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;border-left:3px solid var(--teal);}
+.visit-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:8px;flex-wrap:wrap;}
+.visit-date{font-weight:700;font-size:14px;color:var(--teal-dark);}
+.visit-by{font-size:11px;color:var(--muted);}
+.visit-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:8px;}
+.visit-key{color:var(--muted);font-size:11px;margin-bottom:1px;}
+.visit-val{font-weight:700;font-size:12px;color:var(--ink);}
+.visit-treat{font-size:11px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:var(--ink);}
+.visit-notes{font-size:11px;margin-top:6px;color:var(--muted);font-style:italic;line-height:1.5;}
+.visit-count-badge{background:var(--teal);color:#fff;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px;}
+.add-visit-btn{background:var(--teal-light);color:var(--teal);border:1.5px dashed var(--teal);border-radius:10px;padding:10px;width:100%;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-align:center;margin-top:8px;-webkit-appearance:none;}
+.add-visit-btn:active{background:var(--teal-mid);}
+.eye-pair{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.progress-indicator{display:flex;align-items:center;gap:4px;font-size:11px;margin-top:6px;padding:5px 8px;border-radius:8px;background:var(--ice);}
+
+/* ── PATIENT ROW ── */
+.pat-row{
+  padding:13px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  cursor:pointer;transition:background .15s;
+  border-left:4px solid transparent;
+}
+.pat-row:last-child{border-bottom:none;}
+.pat-row:active{background:var(--teal-light);}
+.pat-row.s-overdue {border-left-color:var(--red);}
+.pat-row.s-week    {border-left-color:#eab308;}
+.pat-row.s-month   {border-left-color:#f97316;}
+.pat-row.s-ok      {border-left-color:var(--teal);}
+.pat-row.s-inactive{border-left-color:#9ca3af;opacity:.75;}
+
+.avatar{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:var(--teal-light);color:var(--teal);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;
+}
+.pat-name{font-weight:700;font-size:14px;line-height:1.2;}
+.pat-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* ── REMINDER CARDS ── */
+.rem-card{
+  border-radius:12px;padding:14px 16px;margin-bottom:10px;
+  border:1px solid;display:flex;align-items:flex-start;gap:12px;cursor:pointer;
+}
+.rem-card:active{opacity:.85;}
+.r-overdue {background:var(--red-bg); border-color:var(--red-b);}
+.r-week    {background:var(--yel-bg); border-color:var(--yel-b);}
+.r-month   {background:var(--ora-bg); border-color:var(--ora-b);}
+.r-ok      {background:var(--grn-bg); border-color:var(--grn-b);}
+.r-inactive{background:var(--gry-bg); border-color:var(--gry-b);}
+
+/* ── SLIDE PANEL (replaces modal for mobile) ── */
+.panel-overlay{
+  display:none;position:fixed;inset:0;background:rgba(26,46,44,0.55);
+  z-index:400;backdrop-filter:blur(3px);
+}
+.panel-overlay.open{display:flex;align-items:flex-end;}
+.panel{
+  background:var(--white);border-radius:22px 22px 0 0;
+  width:100%;max-height:92vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  padding-bottom:env(safe-area-inset-bottom,16px);
+}
+.panel-overlay.open .panel{transform:translateY(0);}
+.panel-drag{width:40px;height:4px;border-radius:2px;background:var(--border);margin:12px auto 0;}
+.panel-hdr{
+  padding:12px 18px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:var(--white);z-index:10;
+}
+.panel-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;}
+.panel-close{
+  background:var(--teal-light);border:none;color:var(--teal);
+  width:30px;height:30px;border-radius:50%;font-size:16px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  -webkit-appearance:none;
+}
+.panel-body{padding:18px;}
+.panel-footer{
+  padding:14px 18px;border-top:1px solid var(--border);
+  display:flex;gap:10px;justify-content:flex-end;
+  position:sticky;bottom:0;background:var(--white);
+}
+
+/* ── FORMS ── */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.lbl{font-size:11px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;}
+.inp,.sel,.ta{
+  padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;
+  font-family:'Nunito',sans-serif;font-size:14px;color:var(--ink);
+  background:var(--white);outline:none;width:100%;
+  transition:border-color .2s,box-shadow .2s;
+  -webkit-appearance:none;appearance:none;
+}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,140,122,0.12);}
+.ta{min-height:70px;resize:vertical;}
+.sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b8f8b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+.sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:12px;margin-top:4px;}
+.cb-group{display:flex;flex-wrap:wrap;gap:8px;}
+.cb-item{display:flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:20px;border:1.5px solid var(--border);cursor:pointer;transition:all .15s;background:var(--white);}
+.cb-item input{width:14px;height:14px;accent-color:var(--teal);}
+.cb-item:has(input:checked){background:var(--teal-light);border-color:var(--teal);color:var(--teal);}
+.auto-date-note{font-size:11px;color:var(--teal);background:var(--teal-light);padding:6px 10px;border-radius:7px;margin-top:4px;}
+
+/* ── BUTTONS ── */
+.btn{
+  padding:11px 18px;border-radius:10px;font-family:'Nunito',sans-serif;
+  font-size:14px;font-weight:700;cursor:pointer;border:none;
+  transition:all .2s;display:inline-flex;align-items:center;gap:6px;
+  -webkit-appearance:none;
+}
+.btn-primary{background:var(--teal);color:#fff;}
+.btn-primary:active{background:var(--teal-dark);}
+.btn-secondary{background:var(--teal-light);color:var(--teal);border:1.5px solid var(--teal-mid);}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b);}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border);}
+.w-full{width:100%;}
+
+/* ── DETAIL VIEW ── */
+.det-alert{border-radius:10px;padding:11px 14px;margin-bottom:14px;font-size:13px;font-weight:600;}
+.det-sec{margin-bottom:18px;}
+.det-row{display:grid;grid-template-columns:110px 1fr;gap:6px;padding:5px 0;font-size:13px;border-bottom:1px solid #f0f0f0;}
+.det-row:last-child{border-bottom:none;}
+.det-k{color:var(--muted);font-size:12px;}
+.det-v{font-weight:600;}
+.doc-item{padding:11px 14px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:10px;background:var(--white);margin-bottom:8px;}
+
+/* ── UPLOAD ── */
+.upload-zone{
+  border:2px dashed var(--border);border-radius:12px;padding:28px 16px;
+  text-align:center;cursor:pointer;background:var(--ice);transition:all .2s;
+}
+.upload-zone:active{border-color:var(--teal);background:var(--teal-light);}
+
+/* ── SEARCH ── */
+.search-wrap{position:relative;margin-bottom:12px;}
+.s-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;}
+.s-inp{padding:10px 12px 10px 36px;border:1.5px solid var(--border);border-radius:10px;width:100%;font-family:'Nunito',sans-serif;font-size:14px;outline:none;background:var(--white);}
+.s-inp:focus{border-color:var(--teal);}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px 16px;color:var(--muted);}
+.empty-icon{font-size:38px;margin-bottom:10px;}
+.empty-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+
+/* ── LEGEND ── */
+.legend{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;background:var(--ice);border-bottom:1px solid var(--border);}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;
+  font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:all .3s;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+  box-shadow:0 6px 24px rgba(0,0,0,0.2);
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* ── SETTINGS ── */
+.setting-card{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:18px;margin-bottom:14px;}
+.setting-title{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:12px;color:var(--teal-dark);}
+.script-box{background:#0d2420;border-radius:10px;padding:14px;overflow-x:auto;max-height:220px;overflow-y:auto;}
+.script-box pre{font-family:monospace;font-size:11px;color:#7fd8cc;white-space:pre;line-height:1.5;}
+.sync-log{font-size:11px;color:var(--muted);background:var(--ice);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-top:10px;max-height:80px;overflow-y:auto;font-family:monospace;}
+.staff-item{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.staff-item:last-child{border-bottom:none;}
+
+/* ── PROGRESS ── */
+.prog-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:5px;}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s;}
+.scan-tab{flex:1;padding:8px;background:none;border:none;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;color:var(--muted);border-radius:8px;cursor:pointer;transition:all .2s;-webkit-appearance:none;}
+.scan-tab.active{background:var(--white);color:var(--teal);box-shadow:0 1px 6px rgba(0,0,0,0.1);}
+.scan-result-card{padding:14px;border-radius:10px;border:2px solid var(--teal);background:var(--teal-light);margin-top:10px;}
+.scan-result-name{font-family:'Playfair Display',serif;font-size:17px;color:var(--teal-dark);font-weight:700;}
+.scan-not-found{padding:14px;border-radius:10px;border:2px solid var(--red-b);background:var(--red-bg);margin-top:10px;text-align:center;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .3s ease;}
+
+/* ── TABLET / DESKTOP TWEAKS ── */
+@media(min-width:640px){
+  .stats-grid{grid-template-columns:repeat(3,1fr);}
+  .main{padding:20px 24px 90px;}
+}
+@media(max-width:899px){
+  .add-patient-btn{display:none;}
+}
+@media(min-width:900px){
+  .stats-grid{grid-template-columns:repeat(5,1fr);}
+  .bottom-nav{display:none;}
+  .main{padding:24px 32px 32px;}
+  .desktop-nav{display:flex !important;}
+  .hdr{height:62px;}
+  .add-patient-btn{display:flex;}
+}
+.desktop-nav{
+  display:none;background:rgba(255,255,255,0.08);border-radius:10px;
+  overflow:hidden;
+}
+.desktop-nav button{
+  padding:8px 16px;background:none;border:none;color:rgba(255,255,255,0.75);
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;cursor:pointer;
+  transition:background .15s;
+}
+.desktop-nav button.active{background:rgba(255,255,255,0.18);color:#fff;}
+.desktop-nav button:hover{background:rgba(255,255,255,0.12);}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-eye" style="background:linear-gradient(135deg,#0e8c7a,#0fa892)"><img src="data:image/png;base64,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" style="width:44px;height:44px;object-fit:contain;filter:brightness(10)"></div>
+      <div class="login-title">RenuRetinaCare</div>
+      <div class="login-sub">Diabetic Retinopathy Follow-Up System</div>
+    </div>
+    <div class="login-err" id="login-err">Incorrect username or password.</div>
+    <div class="fg"><label class="lbl">Username</label><input class="inp" id="l-user" placeholder="Enter your username" autocomplete="username"></div>
+    <div class="fg"><label class="lbl">Password</label><input class="inp" type="password" id="l-pass" placeholder="Enter your password" autocomplete="current-password"></div>
+    <button class="btn btn-primary w-full" style="margin-top:6px" onclick="doLogin()">Sign In →</button>
+    <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Admin? Go to ⚙️ Settings to manage staff accounts.</div>
+    <div style="text-align:center;margin-top:10px">
+      <button onclick="resetStaffToDefault()" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline;font-family:inherit;padding:4px 8px">
+        🔑 Can't log in? Reset to defaults
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     APP
+══════════════════════════════ -->
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-logo">
+      <div class="hdr-icon" style="background:none;padding:0"><img src="data:image/png;base64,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" style="width:34px;height:34px;object-fit:contain"></div>
+      <div>
+        <div class="hdr-name">RenuRetinaCare</div>
+        <div class="hdr-sub">DR Follow-Up System</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <!-- Desktop Nav -->
+      <div class="desktop-nav" id="desktop-nav">
+        <button onclick="showSec('dashboard',this)" class="active">🏠 Dashboard</button>
+        <button onclick="showSec('patients',this)">👥 Patients</button>
+        <button onclick="showSec('reminders',this)">🔔 Reminders</button>
+        <button onclick="showSec('documents',this)">📁 Docs</button>
+        <button onclick="showSec('settings',this)">⚙️ Settings</button>
+      </div>
+      <button class="add-patient-btn" onclick="openAddPanel()">＋ Add Patient</button>
+      <div class="sync-pill"><div class="sdot" id="sdot"></div><span id="slbl">Offline</span></div>
+      <div class="hdr-user">👤 <span id="cur-user-lbl"></span></div>
+      <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:14px">Dashboard</div>
+      <div class="stats-grid">
+        <div class="stat" style="border-left-color:var(--teal)"><div class="stat-n" id="st-total">0</div><div class="stat-l">Total Patients</div></div>
+        <div class="stat" style="border-left-color:var(--red)"><div class="stat-n" id="st-od">0</div><div class="stat-l">🔴 Overdue</div></div>
+        <div class="stat" style="border-left-color:#eab308"><div class="stat-n" id="st-wk">0</div><div class="stat-l">🟡 &lt; 7 Days</div></div>
+        <div class="stat" style="border-left-color:#f97316"><div class="stat-n" id="st-mo">0</div><div class="stat-l">🟠 &lt; 30 Days</div></div>
+        <div class="stat" style="border-left-color:#9ca3af"><div class="stat-n" id="st-in">0</div><div class="stat-l">⚫ Lost to F/U</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">🔴 Overdue — Action Required</div></div>
+        <div id="d-overdue"><div class="empty"><div class="empty-icon">✅</div><div class="empty-title">No overdue patients</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">🟡 Due Within 7 Days</div></div>
+        <div id="d-week"><div class="empty"><div class="empty-icon">📅</div><div class="empty-title">None this week</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">📊 DR Severity Distribution</div></div>
+        <div class="card-body" id="sev-chart"><div style="color:var(--muted);font-size:13px">Add patients to see distribution.</div></div>
+      </div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="section" id="sec-patients">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+        <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700">Patient Registry</div>
+        <button class="btn btn-primary" onclick="openAddPanel()" style="font-size:14px;padding:10px 20px;border-radius:10px">＋ Add New Patient</button>
+      </div>
+      <div class="card" style="margin-bottom:10px">
+        <div class="legend">
+          <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>🔴 Overdue</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#eab308"></div>🟡 &lt;7d</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#f97316"></div>🟠 &lt;30d</div>
+          <div class="leg-item"><div class="leg-dot" style="background:var(--teal)"></div>🟢 OK</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#9ca3af"></div>⚫ Lost F/U</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+      <div class="search-wrap" style="flex:1;margin-bottom:0"><span class="s-icon">🔍</span><input class="s-inp" placeholder="Name, phone, REC ID, RRC ID…" oninput="renderPatients(this.value)" id="patient-search-inp"></div>
+      <button class="btn btn-secondary" style="padding:10px 14px;flex-shrink:0;font-size:18px;border-radius:10px" onclick="openScannerForSearch()" title="Scan membership card">📷</button>
+    </div>
+      <div class="card"><div id="pat-list"><div class="empty"><div class="empty-icon">👥</div><div class="empty-title">No patients yet</div></div></div></div>
+    </div>
+
+    <!-- REMINDERS -->
+    <div class="section" id="sec-reminders">
+      <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:10px">Reminders</div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="legend" style="flex-direction:column;gap:6px">
+          <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div><b style="color:var(--red)">🔴 Overdue</b> — Appointment date passed → Call immediately</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#eab308"></div><b style="color:var(--yellow)">🟡 &lt; 7 days</b> — Appointment very soon → Confirm now</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#f97316"></div><b style="color:var(--orange)">🟠 &lt; 30 days</b> — Coming up → Send reminder</div>
+          <div class="leg-item"><div class="leg-dot" style="background:var(--teal)"></div><b style="color:var(--green)">🟢 On track</b> — No action needed</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#9ca3af"></div><b style="color:var(--grey)">⚫ Lost to Follow-Up</b> — Not responding → Urgent outreach</div>
+        </div>
+      </div>
+      <div id="rem-list"><div class="empty"><div class="empty-icon">🔔</div><div class="empty-title">No reminders</div></div></div>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="section" id="sec-documents">
+      <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:12px">Documents</div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">📤 Upload Document</div></div>
+        <div class="card-body">
+          <div class="fg"><label class="lbl">Patient</label><select class="sel" id="doc-pat"><option value="">— Select patient —</option></select></div>
+          <div class="fg"><label class="lbl">Document Type</label>
+            <select class="sel" id="doc-type">
+              <option>Fundus Photo</option><option>OCT Scan</option><option>Visual Acuity Report</option>
+              <option>Referral Letter</option><option>Lab Results</option><option>Prescription</option><option>Other</option>
+            </select>
+          </div>
+          <div class="fg"><label class="lbl">Notes</label><textarea class="ta" id="doc-notes" placeholder="Optional notes…"></textarea></div>
+          <div class="upload-zone" onclick="document.getElementById('file-in').click()">
+            <div style="font-size:32px">📎</div>
+            <div style="font-weight:600;margin-top:6px">Tap to choose file</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">PDF, JPG, PNG</div>
+            <input type="file" id="file-in" style="display:none" onchange="selectFile(this)" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+          </div>
+          <div id="file-prev" style="display:none;margin-top:10px">
+            <div class="doc-item"><div>📄</div><div><div style="font-weight:600;font-size:13px" id="fn"></div><div style="font-size:11px;color:var(--muted)" id="fs"></div></div></div>
+          </div>
+          <button class="btn btn-primary w-full" style="margin-top:12px" onclick="uploadDoc()">Upload Document</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">📁 Stored Documents</div></div>
+        <div class="card-body">
+          <div class="search-wrap"><span class="s-icon">🔍</span><input class="s-inp" placeholder="Search docs…" oninput="renderDocs(this.value)"></div>
+          <div id="doc-list"><div class="empty"><div class="empty-icon">📁</div><div class="empty-title">No documents yet</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="section" id="sec-settings">
+      <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:14px">⚙️ Settings</div>
+
+      <!-- Staff Management -->
+      <div class="setting-card">
+        <div class="setting-title" style="display:flex;justify-content:space-between;align-items:center">
+          <span>👥 Staff Accounts (Admin Only)</span>
+          <button class="btn btn-secondary" style="font-size:11px;padding:5px 12px"
+            onclick="pushStaff().then(()=>toast('Staff accounts synced ✅','✅'))">↑ Sync Now</button>
+        </div>
+        <div style="background:#fff4ec;border:1px solid #e07820;border-radius:8px;padding:9px 12px;font-size:12px;color:#7a3800;margin-bottom:10px">
+          ⚠️ <b>Redeploy required:</b> Copy the updated Apps Script below and create a <b>New Deployment</b> for staff sync to work across devices.
+        </div>
+        <div id="staff-list"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          <input class="inp" id="new-user" placeholder="New username">
+          <input class="inp" type="password" id="new-pass" placeholder="Password">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+          <select class="sel" id="new-role"><option value="collector">Data Collector</option><option value="admin">Admin</option></select>
+          <button class="btn btn-primary" onclick="addStaff()">+ Add Staff</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn btn-secondary" style="flex:1;font-size:12px" onclick="pushStaff().then(()=>{})" title="Force save all staff accounts to Google Sheets so other devices can log in">☁️ Push Staff to Google Sheets</button>
+          <button class="btn btn-secondary" style="flex:1;font-size:12px" onclick="syncNow()" title="Pull latest staff list from Google Sheets">🔄 Pull Staff from Google Sheets</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">After adding staff, tap ☁️ Push to save. On other devices, log in and the staff list updates automatically.</div>
+        <div style="display:none"><!-- spacer --
+        </div>
+
+        <!-- ── CHANGE PASSWORD BOX ── -->
+        <div id="change-pass-box" style="display:none;margin-top:16px;background:var(--ice);border:1.5px solid var(--teal);border-radius:12px;padding:16px">
+          <div style="font-weight:700;font-size:13px;color:var(--teal-dark);margin-bottom:12px">🔑 Change Password for: <span id="cp-name" style="color:var(--ink)"></span></div>
+          <div style="display:grid;gap:8px">
+            <input class="inp" type="password" id="cp-new" placeholder="New password (min 4 characters)">
+            <input class="inp" type="password" id="cp-confirm" placeholder="Confirm new password">
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-ghost" onclick="closeChangePass()" style="flex:1">Cancel</button>
+            <button class="btn btn-primary" onclick="confirmChangePass()" style="flex:1">✅ Save New Password</button>
+          </div>
+        </div>
+
+        <!-- ── OWN PASSWORD CHANGE (any user) ── -->
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-weight:700;font-size:13px;color:var(--teal-dark);margin-bottom:10px">🔐 Change My Own Password</div>
+          <div style="display:grid;gap:8px">
+            <input class="inp" type="password" id="my-old-pass" placeholder="Current password">
+            <input class="inp" type="password" id="my-new-pass" placeholder="New password (min 4 characters)">
+            <input class="inp" type="password" id="my-confirm-pass" placeholder="Confirm new password">
+          </div>
+          <button class="btn btn-primary" onclick="changeMyPassword()" style="margin-top:10px;width:100%">Update My Password</button>
+        </div>
+
+      </div>
+
+      <!-- Google Sheets -->
+      <div class="setting-card">
+        <div class="setting-title">📊 Google Sheets Connection</div>
+        <div class="fg"><label class="lbl">Apps Script Web App URL</label><input class="inp" id="cfg-url" placeholder="https://script.google.com/macros/s/AKfycbzWoS-pAHK-hYK-zS0Jmjs9OlKl7M4YVAhbSHXgsUNTFfLTAOq2va6ByvSD1ZOZYa6D/exec"></div>
+        <div class="fg"><label class="lbl">Google Sheet ID <span style="font-weight:400;color:var(--muted)">(or paste full Sheet URL — auto-extracted)</span></label><input class="inp" id="cfg-sid" placeholder="Paste Sheet ID from URL"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="saveConfig()">🔗 Save & Connect</button>
+          <button class="btn btn-secondary" onclick="testConn()">🧪 Test</button>
+          <button class="btn btn-secondary" onclick="syncNow()">↻ Sync Now</button>
+        </div>
+        <div class="sync-log" id="sync-log">— awaiting connection —</div>
+      </div>
+
+      <!-- Apps Script Code -->
+      <div class="setting-card">
+        <div class="setting-title">📋 Google Apps Script Code</div>
+        <div class="script-box"><pre id="script-pre"></pre></div>
+        <button class="btn btn-secondary" style="margin-top:10px" onclick="copyScript()">📋 Copy Script</button>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7">
+          <b>Setup steps:</b><br>
+          1. Go to <b>script.google.com</b> → New Project<br>
+          2. Paste this script → replace Sheet ID → Save<br>
+          3. Click Deploy → Web App → Execute as Me → Access Anyone<br>
+          4. Copy the Web App URL → paste above → Save & Connect
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="bnav-item active" onclick="showSec('dashboard',this)" id="bn-dashboard">
+      <div class="bnav-icon">🏠</div><div class="bnav-label">Home</div>
+    </button>
+    <button class="bnav-item" onclick="showSec('patients',this)" id="bn-patients">
+      <div class="bnav-icon">👥</div><div class="bnav-label">Patients</div>
+    </button>
+    <button class="bnav-item bnav-add" onclick="openAddPanel()">
+      <div class="bnav-icon">➕</div><div class="bnav-label" style="color:var(--teal);font-weight:700">Add</div>
+    </button>
+    <button class="bnav-item" onclick="showSec('reminders',this)" id="bn-reminders">
+      <div class="bnav-icon">🔔</div><div class="bnav-label">Reminders</div>
+      <div class="bnav-badge" id="rem-badge" style="display:none">0</div>
+    </button>
+    <button class="bnav-item" onclick="showSec('documents',this)" id="bn-documents">
+      <div class="bnav-icon">📁</div><div class="bnav-label">Docs</div>
+    </button>
+    <button class="bnav-item" onclick="showSec('settings',this)" id="bn-settings">
+      <div class="bnav-icon">⚙️</div><div class="bnav-label">Settings</div>
+    </button>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ══════════════════════════════
+     SCAN PANEL
+══════════════════════════════ -->
+<div class="panel-overlay" id="panel-scan" onclick="closePanelOnBg(event,'panel-scan')">
+  <div class="panel" style="max-height:80vh">
+    <div class="panel-drag"></div>
+    <div class="panel-hdr">
+      <div class="panel-title" id="scan-title">📷 Scan RRC ID</div>
+      <button class="panel-close" onclick="stopScan();closePanel('panel-scan')">✕</button>
+    </div>
+    <div class="panel-body" style="padding:16px">
+
+      <!-- TABS -->
+      <div style="display:flex;gap:0;background:var(--ice);border-radius:10px;padding:3px;margin-bottom:16px">
+        <button class="scan-tab active" id="tab-camera" onclick="switchScanTab('camera')">📷 Camera</button>
+        <button class="scan-tab" id="tab-manual" onclick="switchScanTab('manual')">⌨️ Manual / Scanner</button>
+      </div>
+
+      <!-- CAMERA TAB -->
+      <div id="scan-camera-view">
+        <div style="position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:1;max-height:280px">
+          <video id="scan-video" style="width:100%;height:100%;object-fit:cover" autoplay muted playsinline></video>
+          <canvas id="scan-canvas" style="display:none"></canvas>
+          <!-- Overlay frame -->
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
+            <div style="width:65%;aspect-ratio:1;border:3px solid rgba(255,255,255,0.8);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,0.4)"></div>
+          </div>
+        </div>
+        <div id="scan-status" style="text-align:center;margin-top:10px;font-size:13px;color:var(--muted)">Point camera at QR code or barcode</div>
+        <button class="btn btn-primary w-full" style="margin-top:10px" id="scan-start-btn" onclick="startCamera()">Start Camera</button>
+      </div>
+
+      <!-- MANUAL / PHYSICAL SCANNER TAB -->
+      <div id="scan-manual-view" style="display:none">
+        <div style="text-align:center;padding:16px 0 8px">
+          <div style="font-size:48px;margin-bottom:8px">🔲</div>
+          <div style="font-weight:600;font-size:14px;margin-bottom:4px">Physical Barcode Scanner</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6">Point your USB barcode/QR scanner at the membership card.<br>The ID will appear in the field below automatically.</div>
+        </div>
+        <div class="fg" style="margin-top:14px">
+          <label class="lbl">Scanned / Manual ID</label>
+          <input class="inp" id="scan-manual-input" placeholder="Scan card or type ID…"
+            oninput="onManualScanInput(this)"
+            style="font-size:18px;font-weight:700;letter-spacing:2px;text-align:center">
+        </div>
+        <div id="scan-manual-result" style="display:none;margin-top:10px"></div>
+        <button class="btn btn-primary w-full" style="margin-top:10px" onclick="confirmManualScan()">Confirm</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ADD VISIT PANEL
+══════════════════════════════ -->
+<div class="panel-overlay" id="panel-visit" onclick="closePanelOnBg(event,'panel-visit')">
+  <div class="panel">
+    <div class="panel-drag"></div>
+    <div class="panel-hdr">
+      <div class="panel-title">📋 Record Check-Up Visit</div>
+      <button class="panel-close" onclick="closePanel('panel-visit')">✕</button>
+    </div>
+    <div class="panel-body">
+      <div id="visit-patient-name" style="font-family:'Playfair Display',serif;font-size:16px;color:var(--teal-dark);margin-bottom:6px"></div>
+      <div style="background:var(--teal-light);border:1px solid var(--teal-mid);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--teal-dark);margin-bottom:14px">
+        ℹ️ Saving this visit will <b>update the patient's current severity, VA, HbA1c, last visit date and next appointment</b> automatically.
+      </div>
+
+      <div class="sec-title">Visit Date & Severity</div>
+      <div class="fg-row">
+        <div class="fg"><label class="lbl">Visit Date *</label><input class="inp" type="date" id="v-date"></div>
+        <div class="fg"><label class="lbl">HbA1c (%)</label><input class="inp" type="number" step="0.1" id="v-hba1c" placeholder="e.g. 8.2"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label class="lbl">Right Eye Severity</label>
+          <select class="sel" id="v-sev-r" onchange="autoVisitNext()">{SEV_OPTIONS}
+          </select>
+        </div>
+        <div class="fg"><label class="lbl">Left Eye Severity</label>
+          <select class="sel" id="v-sev-l" onchange="autoVisitNext()">{SEV_OPTIONS}
+          </select>
+        </div>
+      </div>
+      <div class="sec-title">Visual Acuity</div>
+      <div class="fg-row">
+        <div class="fg"><label class="lbl">VA Right Eye</label>
+          <select class="sel" id="v-va-r">
+                <option value="">— Select —</option>
+                <option value="6/6">6/6</option>
+                <option value="6/9">6/9</option>
+                <option value="6/12">6/12</option>
+                <option value="6/18">6/18</option>
+                <option value="6/24">6/24</option>
+                <option value="6/36">6/36</option>
+                <option value="6/60">6/60</option>
+                <option value="CF1m">CF 1m</option>
+                <option value="CFCF">CF CF</option>
+                <option value="PL">PL</option>
+                <option value="NoPL">No PL</option>
+          </select>
+        </div>
+        <div class="fg"><label class="lbl">VA Left Eye</label>
+          <select class="sel" id="v-va-l">
+                <option value="">— Select —</option>
+                <option value="6/6">6/6</option>
+                <option value="6/9">6/9</option>
+                <option value="6/12">6/12</option>
+                <option value="6/18">6/18</option>
+                <option value="6/24">6/24</option>
+                <option value="6/36">6/36</option>
+                <option value="6/60">6/60</option>
+                <option value="CF1m">CF 1m</option>
+                <option value="CFCF">CF CF</option>
+                <option value="PL">PL</option>
+                <option value="NoPL">No PL</option>
+          </select>
+        </div>
+      </div>
+      <div class="sec-title">Treatment Given</div>
+      <div class="fg"><label class="lbl">Intravitreal Injections</label>
+        <div class="cb-group" id="v-inj-group">
+          <label class="cb-item"><input type="checkbox" value="Bevacizumab"> Bevacizumab</label>
+          <label class="cb-item"><input type="checkbox" value="Ranibizumab"> Ranibizumab</label>
+          <label class="cb-item"><input type="checkbox" value="Aflibercept"> Aflibercept</label>
+          <label class="cb-item"><input type="checkbox" value="Dex Implant"> Dex Implant</label>
+          <label class="cb-item"><input type="checkbox" value="Faricimab"> Faricimab</label>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:10px"><label class="lbl">Laser Treatment</label>
+        <div class="cb-group" id="v-laser-group">
+          <label class="cb-item"><input type="checkbox" value="Focal"> Focal</label>
+          <label class="cb-item"><input type="checkbox" value="PRP 1"> PRP 1</label>
+          <label class="cb-item"><input type="checkbox" value="PRP 2"> PRP 2</label>
+          <label class="cb-item"><input type="checkbox" value="PRP 3"> PRP 3</label>
+          <label class="cb-item"><input type="checkbox" value="Add-on PRP"> Add-on PRP</label>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:10px"><label class="lbl">Other Treatment</label>
+        <input class="inp" id="v-treat" placeholder="e.g. Vitrectomy, observation…">
+      </div>
+      <div class="sec-title">Next Appointment</div>
+      <div class="fg">
+        <label class="lbl">Next Appointment Date</label>
+        <input class="inp" type="date" id="v-next">
+        <div class="auto-date-note" id="v-auto-note" style="display:none">📅 Auto-set based on worst eye severity</div>
+      </div>
+      <div class="fg"><label class="lbl">Clinical Findings / Notes</label>
+        <textarea class="ta" id="v-notes" placeholder="Examination findings, observations…"></textarea>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <button class="btn btn-ghost" onclick="closePanel('panel-visit')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveVisit()">Save Visit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ADD / EDIT PATIENT PANEL
+══════════════════════════════ -->
+<div class="panel-overlay" id="panel-add" onclick="closePanelOnBg(event,'panel-add')">
+  <div class="panel" id="panel-add-inner">
+    <div class="panel-drag"></div>
+    <div class="panel-hdr">
+      <div class="panel-title" id="panel-add-title">Add Patient</div>
+      <button class="panel-close" onclick="closePanel('panel-add')">✕</button>
+    </div>
+    <div class="panel-body">
+
+      <div class="sec-title">Personal Information</div>
+      <div class="fg-row">
+        <div class="fg"><label class="lbl">First Name *</label><input class="inp" id="p-first" placeholder="e.g. Mary"></div>
+        <div class="fg"><label class="lbl">Last Name *</label><input class="inp" id="p-last" placeholder="e.g. Singh"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label class="lbl">Date of Birth / Age</label>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <input class="inp" type="date" id="p-dob" style="flex:1;min-width:130px" oninput="dobChanged()">
+            <span style="font-size:12px;color:var(--muted);flex-shrink:0">or age:</span>
+            <input class="inp" type="number" id="p-age" placeholder="e.g. 54" min="1" max="120"
+              style="width:80px;flex-shrink:0" oninput="ageChanged()"
+              title="Enter age in years if date of birth is unknown">
+            <span style="font-size:11px;color:var(--teal);flex-shrink:0" id="dob-calc-note"></span>
+          </div>
+        </div>
+        <div class="fg"><label class="lbl">Gender</label><select class="sel" id="p-gender"><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label class="lbl">Phone *</label><input class="inp" type="tel" id="p-phone" placeholder="+60 12 345 6789"></div>
+        <div class="fg"><label class="lbl">Email</label><input class="inp" type="email" id="p-email" placeholder="patient@email.com"></div>
+      </div>
+      <div class="fg"><label class="lbl">Address</label><input class="inp" id="p-addr" placeholder="Street, City, Country"></div>
+      <div class="fg-row">
+        <div class="fg">
+          <label class="lbl">REC ID</label>
+          <input class="inp" id="p-memb" placeholder="REC0000000000" maxlength="13" oninput="fmtREC(this)">
+        </div>
+        <div class="fg">
+          <label class="lbl">RRC ID (Membership)</label>
+          <div style="display:flex;gap:6px">
+            <input class="inp" id="p-rrc" placeholder="RRC0000000000" maxlength="13" oninput="fmtRRC(this)" style="flex:1">
+            <button type="button" class="btn btn-secondary" style="padding:0 12px;flex-shrink:0;font-size:18px" onclick="openScanner('p-rrc')" title="Scan QR/Barcode">📷</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title" style="margin-top:6px">Clinical Information</div>
+      <div class="fg-row">
+        <div class="fg"><label class="lbl">Diabetes Type</label><select class="sel" id="p-diab"><option>Type 1</option><option>Type 2</option><option>Unknown</option></select></div>
+        <div class="fg"><label class="lbl">HbA1c (%)</label><input class="inp" type="number" step="0.1" id="p-hba1c" placeholder="e.g. 8.2"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label class="lbl">Right Eye Severity *</label>
+          <select class="sel" id="p-sev-r" onchange="autoNextDate()">
+                <option value="">— Select —</option>
+                <option value="nodr">No DR (Clear)</option>
+                <option value="mild">Mild NPDR</option>
+                <option value="moderate">Moderate NPDR</option>
+                <option value="severe">Severe NPDR</option>
+                <option value="verysevere">Very Severe NPDR</option>
+                <option value="proliferative">Proliferative DR</option>
+                <option value="highrisk">High Risk PDR</option>
+                <option value="endstage">End Stage DR</option>
+          </select>
+        </div>
+        <div class="fg"><label class="lbl">Left Eye Severity *</label>
+          <select class="sel" id="p-sev-l" onchange="autoNextDate()">
+                <option value="">— Select —</option>
+                <option value="nodr">No DR (Clear)</option>
+                <option value="mild">Mild NPDR</option>
+                <option value="moderate">Moderate NPDR</option>
+                <option value="severe">Severe NPDR</option>
+                <option value="verysevere">Very Severe NPDR</option>
+                <option value="proliferative">Proliferative DR</option>
+                <option value="highrisk">High Risk PDR</option>
+                <option value="endstage">End Stage DR</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label class="lbl">VA Right Eye</label>
+          <select class="sel" id="p-va-r">
+                <option value="">— Select —</option>
+                <option value="6/6">6/6</option>
+                <option value="6/9">6/9</option>
+                <option value="6/12">6/12</option>
+                <option value="6/18">6/18</option>
+                <option value="6/24">6/24</option>
+                <option value="6/36">6/36</option>
+                <option value="6/60">6/60</option>
+                <option value="CF1m">CF 1m</option>
+                <option value="CFCF">CF CF</option>
+                <option value="PL">PL</option>
+                <option value="NoPL">No PL</option>
+          </select>
+        </div>
+        <div class="fg"><label class="lbl">VA Left Eye</label>
+          <select class="sel" id="p-va-l">
+                <option value="">— Select —</option>
+                <option value="6/6">6/6</option>
+                <option value="6/9">6/9</option>
+                <option value="6/12">6/12</option>
+                <option value="6/18">6/18</option>
+                <option value="6/24">6/24</option>
+                <option value="6/36">6/36</option>
+                <option value="6/60">6/60</option>
+                <option value="CF1m">CF 1m</option>
+                <option value="CFCF">CF CF</option>
+                <option value="PL">PL</option>
+                <option value="NoPL">No PL</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="lbl">Referring Doctor / Hospital</label><input class="inp" id="p-ref" placeholder="e.g. Dr. Ahmad, KL General Hospital"></div>
+
+      <div class="sec-title" style="margin-top:6px">Treatment</div>
+      <div class="fg"><label class="lbl">Intravitreal Injections (select all given)</label>
+        <div class="cb-group" id="inj-group">
+          <label class="cb-item"><input type="checkbox" value="Bevacizumab"> Bevacizumab</label>
+          <label class="cb-item"><input type="checkbox" value="Ranibizumab"> Ranibizumab</label>
+          <label class="cb-item"><input type="checkbox" value="Aflibercept"> Aflibercept</label>
+          <label class="cb-item"><input type="checkbox" value="Dex Implant"> Dex Implant</label>
+          <label class="cb-item"><input type="checkbox" value="Faricimab"> Faricimab</label>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:10px"><label class="lbl">Laser Treatment (select all given)</label>
+        <div class="cb-group" id="laser-group">
+          <label class="cb-item"><input type="checkbox" value="Focal"> Focal</label>
+          <label class="cb-item"><input type="checkbox" value="PRP 1"> PRP 1</label>
+          <label class="cb-item"><input type="checkbox" value="PRP 2"> PRP 2</label>
+          <label class="cb-item"><input type="checkbox" value="PRP 3"> PRP 3</label>
+          <label class="cb-item"><input type="checkbox" value="Add-on PRP"> Add-on PRP</label>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:10px"><label class="lbl">Other Treatment</label><input class="inp" id="p-treat" placeholder="e.g. Vitrectomy, Anti-VEGF notes"></div>
+
+      <div class="sec-title" style="margin-top:6px">Visit Dates</div>
+      <div class="fg-row">
+        <div class="fg"><label class="lbl">Last Visit Date</label><input class="inp" type="date" id="p-last" onchange="autoNextDate()"></div>
+        <div class="fg">
+          <label class="lbl">Next Appointment *</label>
+          <input class="inp" type="date" id="p-next">
+          <div class="auto-date-note" id="auto-note" style="display:none">📅 Auto-set based on severity</div>
+        </div>
+      </div>
+      <div class="fg"><label class="lbl">Follow-Up Status</label>
+        <select class="sel" id="p-status">
+          <option value="active">Active — responding</option>
+          <option value="inactive">⚫ Lost to Follow-Up — not responding</option>
+        </select>
+      </div>
+      <div class="fg"><label class="lbl">Clinical Notes</label><textarea class="ta" id="p-notes" placeholder="Findings, observations, medications…"></textarea></div>
+    </div>
+    <div class="panel-footer">
+      <button class="btn btn-ghost" onclick="closePanel('panel-add')">Cancel</button>
+      <button class="btn btn-primary" id="save-btn" onclick="savePatient()">Save Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENT DETAIL PANEL -->
+<div class="panel-overlay" id="panel-det" onclick="closePanelOnBg(event,'panel-det')">
+  <div class="panel">
+    <div class="panel-drag"></div>
+    <div class="panel-hdr">
+      <div class="panel-title" id="det-title">Patient</div>
+      <button class="panel-close" onclick="closePanel('panel-det')">✕</button>
+    </div>
+    <div class="panel-body" id="det-body"></div>
+    <div class="panel-footer">
+      <button class="btn btn-danger" id="det-del">🗑 Delete</button>
+      <button class="btn btn-ghost" onclick="closePanel('panel-det')">Close</button>
+      <button class="btn btn-primary" id="det-edit">✏️ Edit</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="t-i">✅</span><span id="t-m"></span></div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+let patients  = JSON.parse(localStorage.getItem('rrc_patients') || '[]');
+let documents = JSON.parse(localStorage.getItem('rrc_docs')     || '[]');
+let _defaultConfig = { url: 'https://script.google.com/macros/s/AKfycbzWoS-pAHK-hYK-zS0Jmjs9OlKl7M4YVAhbSHXgsUNTFfLTAOq2va6ByvSD1ZOZYa6D/exec', sheetId: '1OCshuwq7AFzRIAQ1BdwuOsIRvaLrzhaLQXvA7QyRVcY' };
+let config    = Object.assign({}, _defaultConfig, JSON.parse(localStorage.getItem('rrc_config') || '{}'));
+// Always ensure URL and sheetId are set even if localStorage is empty or on a new device
+if (!config.url)     config.url     = _defaultConfig.url;
+if (!config.sheetId) config.sheetId = _defaultConfig.sheetId;
+const DEFAULT_STAFF = [
+  {username:'admin',      password:'admin123', role:'admin'},
+  {username:'collector1', password:'pass1234', role:'collector'}
+];
+// Load from localStorage but always keep defaults as fallback
+let _savedStaff = null;
+try { _savedStaff = JSON.parse(localStorage.getItem('rrc_staff')); } catch(e) {}
+let staff = (_savedStaff && _savedStaff.length > 0) ? _savedStaff : DEFAULT_STAFF;
+let currentUser = null;
+let editingId   = null;
+let selFile     = null;
+
+function persist() {
+  localStorage.setItem('rrc_patients', JSON.stringify(patients));
+  localStorage.setItem('rrc_docs',     JSON.stringify(documents));
+  localStorage.setItem('rrc_staff',    JSON.stringify(staff));
+}
+
+// ══════════════════════════════════════════════
+// APPS SCRIPT
+// ══════════════════════════════════════════════
+const SCRIPT = `// RenuRetinaCare — Google Apps Script
+// Deploy: Web App | Execute as: Me | Access: Anyone
+
+const SHEET_ID = '1OCshuwq7AFzRIAQ1BdwuOsIRvaLrzhaLQXvA7QyRVcY';
+
+function doGet(e) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+
+  // Handle write operations sent as GET with payload param (CORS-safe)
+  if (e && e.parameter && e.parameter.payload) {
+    try {
+      var d = JSON.parse(e.parameter.payload);
+      if (d.action === 'upsertPatient') upsert(ss, 'Patients',  d.data, patCols());
+      if (d.action === 'deletePatient') { deleteById(ss,'Patients',d.id); deleteByPatient(ss,'Documents',d.id); deleteByPatient(ss,'Visits',d.id); }
+      if (d.action === 'upsertDoc')     upsert(ss, 'Documents', d.data, docCols());
+      if (d.action === 'deleteDoc')     deleteById(ss,'Documents',d.id);
+      if (d.action === 'upsertVisit')   upsert(ss, 'Visits',    d.data, visitCols());
+      if (d.action === 'upsertStaff')   saveStaff(ss, d.data.accounts);
+    } catch(writeErr) {
+      return json({status:'error', message: writeErr.toString()});
+    }
+  }
+
+  // Read staff
+  let staffData = null;
+  try {
+    let settingsSheet = ss.getSheetByName('Settings');
+    if (!settingsSheet) settingsSheet = ss.insertSheet('Settings');
+    if (settingsSheet.getLastRow() > 0) {
+      const rows = settingsSheet.getDataRange().getValues();
+      const staffRow = rows.find(function(r){ return r[0] === 'staff_accounts'; });
+      if (staffRow) staffData = staffRow[1];
+    }
+  } catch(err) {}
+
+  return json({
+    status:   'ok',
+    patients: readTab(ss, 'Patients',  patCols()),
+    docs:     readTab(ss, 'Documents', docCols()),
+    visits:   readTab(ss, 'Visits',    visitCols()),
+    staff:    staffData
+  });
+}
+
+function doPost(e) {
+  // Support both JSON body and URL-encoded payload param
+  let d;
+  try {
+    if (e.postData && e.postData.contents) {
+      const raw = e.postData.contents;
+      if (raw.startsWith('{')) {
+        d = JSON.parse(raw);
+      } else {
+        // URL-encoded: payload=<json>
+        const params = raw.split('&').reduce((acc, p) => {
+          const [k, v] = p.split('=');
+          acc[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g,' '));
+          return acc;
+        }, {});
+        d = JSON.parse(params.payload || '{}');
+      }
+    } else {
+      d = {};
+    }
+  } catch(err) {
+    return json({status:'error', message: err.toString()});
+  }
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  if (d.action === 'upsertPatient') upsert(ss, 'Patients', d.data, patCols());
+  if (d.action === 'deletePatient') { deleteById(ss,'Patients',d.id); deleteByPatient(ss,'Documents',d.id); }
+  if (d.action === 'upsertDoc')     upsert(ss, 'Documents', d.data, docCols());
+  if (d.action === 'deleteDoc')     deleteById(ss,'Documents',d.id);
+  if (d.action === 'upsertVisit')   upsert(ss, 'Visits', d.data, visitCols());
+  if (d.action === 'upsertStaff') saveStaff(ss, d.data.accounts);
+  return json({status:'ok'});
+}
+
+function patCols() {
+  return ['id','first','last','dob','age','gender','phone','email','address',
+          'membership','rrcId','diabetesType','hba1c','severity','sevRight','sevLeft','vaRight','vaLeft',
+          'referrer','injections','lasers','otherTreatment',
+          'lastVisit','nextVisit','status','notes',
+          'enteredBy','enteredAt','updatedBy','updatedAt'];
+}
+function visitCols() {
+  return ['id','patientId','date','sevRight','sevLeft','vaRight','vaLeft',
+          'hba1c','injections','lasers','otherTreat','nextVisit','notes','recordedBy','recordedAt'];
+}
+function docCols() {
+  return ['id','patientId','patientName','name','type','notes','size','date','uploadedBy'];
+}
+
+function upsert(ss, tab, obj, cols) {
+  const sheet = ss.getSheetByName(tab) || ss.insertSheet(tab);
+  if (sheet.getLastRow() === 0) sheet.appendRow(cols);
+  const vals = sheet.getDataRange().getValues();
+  const ids  = vals.map(r => r[0]);
+  const row  = cols.map(c => obj[c] !== undefined ? obj[c] : '');
+  const idx  = ids.indexOf(obj.id);
+  if (idx > 0) sheet.getRange(idx+1,1,1,row.length).setValues([row]);
+  else sheet.appendRow(row);
+}
+
+function deleteById(ss, tab, id) {
+  const sheet = ss.getSheetByName(tab); if (!sheet) return;
+  const ids = sheet.getDataRange().getValues().map(r=>r[0]);
+  const i = ids.indexOf(id);
+  if (i > 0) sheet.deleteRow(i+1);
+}
+
+function deleteByPatient(ss, tab, pid) {
+  const sheet = ss.getSheetByName(tab); if (!sheet) return;
+  const data = sheet.getDataRange().getValues();
+  for (let i = data.length-1; i >= 1; i--)
+    if (data[i][1] === pid) sheet.deleteRow(i+1);
+}
+
+function readTab(ss, tab, cols) {
+  const sheet = ss.getSheetByName(tab);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  return sheet.getDataRange().getValues().slice(1).map(r => {
+    const o = {}; cols.forEach((c,i) => o[c] = r[i]); return o;
+  });
+}
+
+function saveStaff(ss, accounts) {
+  var sheet = ss.getSheetByName('Settings') || ss.insertSheet('Settings');
+  var rows = sheet.getLastRow() > 0 ? sheet.getDataRange().getValues() : [];
+  var found = -1;
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i][0] === 'staff_accounts') { found = i; break; }
+  }
+  if (found >= 0) sheet.getRange(found+1, 2).setValue(accounts);
+  else sheet.appendRow(['staff_accounts', accounts]);
+}
+
+function json(obj) {
+  const output = ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+  return output;
+}`;
+
+document.getElementById('script-pre').textContent = SCRIPT;
+function copyScript() { navigator.clipboard.writeText(SCRIPT).then(()=>toast('Script copied!','📋')); }
+
+// ══════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════
+const HARDCODED_URL = 'https://script.google.com/macros/s/AKfycbzWoS-pAHK-hYK-zS0Jmjs9OlKl7M4YVAhbSHXgsUNTFfLTAOq2va6ByvSD1ZOZYa6D/exec';
+
+function resetStaffToDefault() {
+  if (!confirm('This will reset staff accounts to:\n\nUsername: admin\nPassword: admin123\n\nand\n\nUsername: collector1\nPassword: pass1234\n\nContinue?')) return;
+  localStorage.removeItem('rrc_staff');
+  staff = [
+    {username:'admin',      password:'admin123', role:'admin'},
+    {username:'collector1', password:'pass1234', role:'collector'}
+  ];
+  localStorage.setItem('rrc_staff', JSON.stringify(staff));
+  document.getElementById('l-user').value = 'admin';
+  document.getElementById('l-pass').value = 'admin123';
+  document.getElementById('login-err').style.display = 'none';
+  alert('Done! Logging you in as admin now.');
+  doLogin();
+}
+
+async function doLogin() {
+  const u      = document.getElementById('l-user').value.trim();
+  const p      = document.getElementById('l-pass').value;
+  const errEl  = document.getElementById('login-err');
+  const btnEl  = document.getElementById('login-btn');
+  errEl.style.display = 'none';
+  btnEl.textContent = 'Checking…';
+  btnEl.disabled = true;
+
+  // Fetch latest staff from Google Sheets BEFORE checking credentials
+  // This ensures new users added on another device can log in immediately
+  // Always ensure default admin exists as fallback
+  const DEFAULT_STAFF = [
+    {username:'admin',      password:'admin123', role:'admin'},
+    {username:'collector1', password:'pass1234', role:'collector'}
+  ];
+
+  try {
+    const loginUrl = (config.url || HARDCODED_URL) + '?action=getAll';
+    console.log('[RRC] Fetching staff from:', loginUrl);
+    const r = await fetch(loginUrl, { method:'GET', redirect:'follow' });
+    if (r.ok) {
+      const txt = await r.text();
+      const data = JSON.parse(txt);
+      if (data.staff) {
+        const parsed = JSON.parse(data.staff);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Merge: keep sheet staff, but always ensure admin fallback exists
+          staff = parsed;
+          localStorage.setItem('rrc_staff', JSON.stringify(staff));
+          console.log('[RRC] Staff loaded from sheet:', staff.map(s=>s.username));
+        } else {
+          // Sheet returned empty staff — use defaults
+          staff = DEFAULT_STAFF;
+          console.log('[RRC] Sheet staff empty, using defaults');
+        }
+      } else {
+        // No staff key in response — sheet not set up yet, use defaults
+        staff = DEFAULT_STAFF;
+        console.log('[RRC] No staff in sheet response, using defaults');
+      }
+    } else {
+      staff = DEFAULT_STAFF;
+    }
+  } catch(e) {
+    console.warn('[RRC] Could not fetch staff, using defaults:', e.message);
+    // Offline or error — reset to defaults so login always works
+    staff = DEFAULT_STAFF;
+  }
+
+  btnEl.textContent = 'Sign In';
+  btnEl.disabled = false;
+
+  const found = staff.find(s => s.username === u && s.password === p);
+  if (!found) {
+    errEl.textContent = 'Incorrect username or password.';
+    errEl.style.display = 'block';
+    return;
+  }
+  currentUser = found;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('cur-user-lbl').textContent = found.username;
+  loadConfigUI();
+  renderAll();
+  syncNow();
+  // Push staff to sheet after every login so all devices stay in sync
+  setTimeout(() => pushStaff(), 3000);
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('l-pass').value = '';
+  document.getElementById('login-err').style.display = 'none';
+}
+
+// Allow Enter key on login
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') doLogin();
+});
+
+// ══════════════════════════════════════════════
+// STAFF MANAGEMENT
+// ══════════════════════════════════════════════
+function renderStaff() {
+  const el = document.getElementById('staff-list');
+  const isAdmin = currentUser && currentUser.role === 'admin';
+  if (!isAdmin) { el.innerHTML = '<div style="font-size:13px;color:var(--muted)">Only admins can manage staff accounts.</div>'; return; }
+  el.innerHTML = staff.map((s,i) => `
+    <div class="staff-item">
+      <div>
+        <div style="font-weight:600">${s.username}</div>
+        <div style="font-size:11px;color:var(--muted)">${s.role}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn btn-secondary" style="font-size:12px;padding:5px 10px" onclick="openChangePass(${i})">🔑 Change Password</button>
+        ${s.username !== currentUser.username ? `<button class="btn btn-danger" style="font-size:12px;padding:5px 10px" onclick="removeStaff(${i})">Remove</button>` : '<span style="font-size:11px;color:var(--muted)">● You</span>'}
+      </div>
+    </div>`).join('');
+}
+
+async function addStaff() {
+  const u = document.getElementById('new-user').value.trim();
+  const p = document.getElementById('new-pass').value.trim();
+  const r = document.getElementById('new-role').value;
+  if (!u || !p) { toast('Enter username and password','⚠️'); return; }
+  if (staff.find(s => s.username === u)) { toast('Username already exists','⚠️'); return; }
+  const newMember = { username:u, password:p, role:r };
+  staff.push(newMember);
+  persist();
+  await pushStaff();
+  document.getElementById('new-user').value = '';
+  document.getElementById('new-pass').value = '';
+  toast('Staff added: ' + u, '✅');
+  renderStaff();
+}
+
+async function removeStaff(i) {
+  if (staff[i].username === currentUser.username) { toast('Cannot remove yourself','⚠️'); return; }
+  if (!confirm('Remove ' + staff[i].username + '?')) return;
+  staff.splice(i, 1);
+  persist();
+  await pushStaff();
+  renderStaff();
+  toast('Staff removed','🗑️');
+}
+
+let changingPassIdx = null;
+function openChangePass(i) {
+  changingPassIdx = i;
+  document.getElementById('cp-name').textContent = staff[i].username;
+  document.getElementById('cp-new').value = '';
+  document.getElementById('cp-confirm').value = '';
+  document.getElementById('change-pass-box').style.display = 'block';
+  document.getElementById('cp-new').focus();
+}
+function closeChangePass() {
+  document.getElementById('change-pass-box').style.display = 'none';
+  changingPassIdx = null;
+}
+
+async function changeMyPassword() {
+  const oldPass  = document.getElementById('my-old-pass').value;
+  const newPass  = document.getElementById('my-new-pass').value.trim();
+  const confirm2 = document.getElementById('my-confirm-pass').value.trim();
+  if (!oldPass || !newPass || !confirm2) { toast('Please fill all three fields','⚠️'); return; }
+  if (oldPass !== currentUser.password) { toast('Current password is incorrect','❌'); return; }
+  if (newPass.length < 4) { toast('New password must be at least 4 characters','⚠️'); return; }
+  if (newPass !== confirm2) { toast('New passwords do not match','⚠️'); return; }
+  const idx = staff.findIndex(s => s.username === currentUser.username);
+  if (idx < 0) { toast('Error: user not found','❌'); return; }
+  staff[idx].password = newPass;
+  currentUser.password = newPass;
+  persist();
+  toast('Saving…','⏳');
+  await pushStaff();
+  document.getElementById('my-old-pass').value = '';
+  document.getElementById('my-new-pass').value = '';
+  document.getElementById('my-confirm-pass').value = '';
+  toast('✅ Password updated! All devices will use new password on next login.','✅');
+}
+async function confirmChangePass() {
+  const newPass  = document.getElementById('cp-new').value.trim();
+  const confirm2 = document.getElementById('cp-confirm').value.trim();
+  if (!newPass) { toast('Enter a new password','⚠️'); return; }
+  if (newPass.length < 4) { toast('Password must be at least 4 characters','⚠️'); return; }
+  if (newPass !== confirm2) { toast('Passwords do not match','⚠️'); return; }
+  const idx = changingPassIdx;
+  staff[idx].password = newPass;
+  const uname = staff[idx].username;
+  persist();
+  closeChangePass();
+  toast('Saving…','⏳');
+  await pushStaff();
+  toast('Password changed for ' + uname + '. All devices will update on next login.','✅');
+  renderStaff();
+}
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function toDay() { return new Date().toISOString().slice(0,10); }
+
+function addMonths(dateStr, months) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  d.setMonth(d.getMonth() + months);
+  return d.toISOString().slice(0,10);
+}
+
+function daysDiff(s) {
+  if (!s) return null;
+  const t = new Date(); t.setHours(0,0,0,0);
+  return Math.round((new Date(s) - t) / 86400000);
+}
+
+function fmtDate(s) {
+  if (!s) return '—';
+  return new Date(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function fmtDateTime(s) {
+  if (!s) return '—';
+  return new Date(s).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function ageStr(dob) {
+  if (!dob) return '—';
+  return Math.floor((Date.now()-new Date(dob))/(365.25*24*3600*1000)) + ' yrs';
+}
+
+function initials(p) { return ((p.first||'?')[0]+(p.last||'?')[0]).toUpperCase(); }
+
+function getStatus(p) {
+  if (p.status === 'inactive') return 'inactive';
+  const d = daysDiff(p.nextVisit);
+  if (d === null) return 'ok';
+  if (d < 0)  return 'overdue';
+  if (d <= 7) return 'week';
+  if (d <= 30) return 'month';
+  return 'ok';
+}
+
+function statusPill(p) {
+  const s = getStatus(p); const d = daysDiff(p.nextVisit);
+  const m = {
+    overdue:`<span class="pill p-overdue">🔴 Overdue${d!==null?' '+Math.abs(d)+'d':''}</span>`,
+    week:   `<span class="pill p-week">🟡 ${d===0?'TODAY':'In '+d+'d'}</span>`,
+    month:  `<span class="pill p-month">🟠 In ${d}d</span>`,
+    ok:     `<span class="pill p-ok">🟢 On track</span>`,
+    inactive:`<span class="pill p-inactive">⚫ Lost F/U</span>`
+  };
+  return m[s]||'';
+}
+
+function sevBadge(s) {
+  const m={nodr:'sev-nodr',mild:'sev-mild',moderate:'sev-moderate',severe:'sev-severe',verysevere:'sev-verysevere',proliferative:'sev-proliferative',highrisk:'sev-highrisk',endstage:'sev-endstage'};
+  const l={nodr:'No DR',mild:'Mild NPDR',moderate:'Moderate NPDR',severe:'Severe NPDR',verysevere:'Very Severe NPDR',proliferative:'Proliferative DR',highrisk:'High Risk PDR',endstage:'End Stage DR'};
+  return `<span class="${m[s]||''}">${l[s]||s}</span>`;
+}
+
+function docIcon(t) {
+  return {'Fundus Photo':'🔬','OCT Scan':'🖼️','Visual Acuity Report':'📊','Referral Letter':'✉️','Lab Results':'🧪','Prescription':'💊'}[t]||'📄';
+}
+
+function toast(msg, icon='✅') {
+  document.getElementById('t-m').textContent = msg;
+  document.getElementById('t-i').textContent = icon;
+  const el = document.getElementById('toast');
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════════════════════════
+// AUTO NEXT DATE
+// ══════════════════════════════════════════════
+function sevMonths(s) {
+  if (s === 'mild') return 6;
+  if (s === 'nodr') return 12;
+  if (s === 'highrisk' || s === 'endstage') return 1;
+  return 4;
+}
+function worstSev(r, l) {
+  const order = ['nodr','mild','moderate','severe','verysevere','proliferative','highrisk','endstage'];
+  const ri = order.indexOf(r||'nodr'), li = order.indexOf(l||'nodr');
+  return ri >= li ? (r||'nodr') : (l||'nodr');
+}
+function autoNextDate() {
+  const last = document.getElementById('p-last').value;
+  const sevR = document.getElementById('p-sev-r').value;
+  const sevL = document.getElementById('p-sev-l').value;
+  if (!last || (!sevR && !sevL)) return;
+  const worst = worstSev(sevR, sevL);
+  const months = sevMonths(worst);
+  const next = addMonths(last, months);
+  document.getElementById('p-next').value = next;
+  const note = document.getElementById('auto-note');
+  note.style.display = 'block';
+  const sevLabels = {nodr:'No DR — 12 months',mild:'Mild NPDR — 6 months',moderate:'Moderate NPDR — 4 months',severe:'Severe NPDR — 4 months',verysevere:'Very Severe NPDR — 4 months',proliferative:'Proliferative DR — 4 months',highrisk:'High Risk PDR — 1 month',endstage:'End Stage DR — 1 month'};
+  note.textContent = `📅 Auto-set based on worst eye (${sevLabels[worst]||worst})`;
+}
+function autoVisitNext() {
+  const last = document.getElementById('v-date').value;
+  const sevR = document.getElementById('v-sev-r').value;
+  const sevL = document.getElementById('v-sev-l').value;
+  if (!last || (!sevR && !sevL)) return;
+  const worst = worstSev(sevR, sevL);
+  const months = sevMonths(worst);
+  const next = addMonths(last, months);
+  document.getElementById('v-next').value = next;
+  const note = document.getElementById('v-auto-note');
+  note.style.display = 'block';
+  const sevLabels = {nodr:'No DR — 12 months',mild:'Mild NPDR — 6 months',moderate:'Moderate NPDR — 4 months',severe:'Severe NPDR — 4 months',verysevere:'Very Severe NPDR — 4 months',proliferative:'Proliferative DR — 4 months',highrisk:'High Risk PDR — 1 month',endstage:'End Stage DR — 1 month'};
+  note.textContent = `📅 Auto-set based on worst eye (${sevLabels[worst]||worst})`;
+}
+
+// ══════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════
+function showSec(id, el) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.desktop-nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  // activate bottom nav
+  const bn = document.getElementById('bn-'+id);
+  if (bn) bn.classList.add('active');
+  if (el) el.classList.add('active');
+  const fns = {dashboard:renderDashboard,patients:renderPatients,reminders:renderReminders,documents:renderDocuments,settings:()=>{loadConfigUI();renderStaff();}};
+  if(fns[id]) fns[id]();
+}
+
+// ══════════════════════════════════════════════
+// PANELS
+// ══════════════════════════════════════════════
+function openPanel(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closePanel(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closePanelOnBg(e, id) {
+  if (e.target === document.getElementById(id)) closePanel(id);
+}
+
+function openAddPanel() {
+  editingId = null;
+  document.getElementById('panel-add-title').textContent = '👤 Add New Patient';
+  document.getElementById('save-btn').textContent = 'Save Patient';
+  clearForm();
+  openPanel('panel-add');
+}
+
+function clearForm() {
+  ['p-first','p-last','p-dob','p-age','p-phone','p-email','p-addr','p-memb','p-rrc',
+   'p-hba1c','p-va-r','p-va-l','p-ref','p-treat','p-notes','p-last','p-next']
+    .forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('p-sev-r').value = '';
+  document.getElementById('p-sev-l').value = '';
+  document.getElementById('p-gender').value = 'Female';
+  document.getElementById('p-diab').value = 'Type 2';
+  document.getElementById('p-status').value = 'active';
+  document.getElementById('auto-note').style.display = 'none';
+  document.querySelectorAll('#inj-group input, #laser-group input').forEach(cb => cb.checked = false);
+}
+
+// ══════════════════════════════════════════════
+// SAVE PATIENT
+// ══════════════════════════════════════════════
+function getChecked(groupId) {
+  return Array.from(document.querySelectorAll(`#${groupId} input:checked`)).map(cb=>cb.value).join(', ');
+}
+
+async function savePatient() {
+  const first = document.getElementById('p-first').value.trim();
+  const last  = document.getElementById('p-last').value.trim();
+  const phone = document.getElementById('p-phone').value.trim();
+  if (!first || !last || !phone) { toast('First name, last name & phone required','⚠️'); return; }
+
+  const now = new Date().toISOString();
+  const existing = editingId ? patients.find(x=>x.id===editingId) : null;
+
+  const p = {
+    id: editingId || uid(),
+    first, last, phone,
+    email:         document.getElementById('p-email').value.trim(),
+    dob:           document.getElementById('p-dob').value,
+    age:           document.getElementById('p-age').value,
+    gender:        document.getElementById('p-gender').value,
+    address:       document.getElementById('p-addr').value.trim(),
+    membership:    document.getElementById('p-memb').value.trim(),
+    rrcId:         document.getElementById('p-rrc').value.trim(),
+    diabetesType:  document.getElementById('p-diab').value,
+    hba1c:         document.getElementById('p-hba1c').value,
+    sevRight:      document.getElementById('p-sev-r').value,
+    sevLeft:       document.getElementById('p-sev-l').value,
+    severity:      worstSev(document.getElementById('p-sev-r').value, document.getElementById('p-sev-l').value),
+    vaRight:       document.getElementById('p-va-r').value.trim(),
+    vaLeft:        document.getElementById('p-va-l').value.trim(),
+    referrer:      document.getElementById('p-ref').value.trim(),
+    injections:    getChecked('inj-group'),
+    lasers:        getChecked('laser-group'),
+    otherTreatment:document.getElementById('p-treat').value.trim(),
+    lastVisit:     document.getElementById('p-last').value,
+    nextVisit:     document.getElementById('p-next').value,
+    status:        document.getElementById('p-status').value,
+    notes:         document.getElementById('p-notes').value.trim(),
+    enteredBy:     existing ? existing.enteredBy : currentUser.username,
+    enteredAt:     existing ? existing.enteredAt : now,
+    updatedBy:     currentUser.username,
+    updatedAt:     now
+  };
+
+  if (editingId) {
+    const i = patients.findIndex(x=>x.id===editingId);
+    if (i>=0) patients[i]=p;
+  } else {
+    patients.push(p);
+  }
+  persist();
+  closePanel('panel-add');
+  toast(editingId ? 'Patient updated ✅' : 'Patient added ✅');
+  pushPatient(p);
+  renderAll();
+}
+
+async function deletePatient(id) {
+  if (!confirm('Delete this patient and all their documents? This cannot be undone.')) return;
+  patients = patients.filter(p=>p.id!==id);
+  documents = documents.filter(d=>d.patientId!==id);
+  persist();
+  closePanel('panel-det');
+  toast('Patient deleted','🗑️');
+  pushDeletePatient(id);
+  renderAll();
+}
+
+function openEditPanel(id) {
+  const p = patients.find(x=>x.id===id); if(!p) return;
+  editingId = id;
+  document.getElementById('panel-add-title').textContent = '✏️ Edit Patient';
+  document.getElementById('save-btn').textContent = 'Update Patient';
+  document.getElementById('p-first').value = p.first||'';
+  document.getElementById('p-last').value  = p.last||'';
+  document.getElementById('p-dob').value   = p.dob||'';
+  // Auto-calculate age from DOB if available
+  if (p.dob) {
+    const age = Math.floor((new Date() - new Date(p.dob)) / (365.25*24*3600*1000));
+    document.getElementById('p-age').value = age;
+    document.getElementById('dob-calc-note').textContent = age + ' yrs';
+  } else if (p.age) {
+    document.getElementById('p-age').value = p.age;
+    document.getElementById('dob-calc-note').textContent = '';
+  }
+  document.getElementById('p-gender').value= p.gender||'Female';
+  document.getElementById('p-phone').value = p.phone||'';
+  document.getElementById('p-email').value = p.email||'';
+  document.getElementById('p-addr').value  = p.address||'';
+  document.getElementById('p-memb').value  = p.membership||'';
+  document.getElementById('p-rrc').value   = p.rrcId||'';
+  document.getElementById('p-diab').value  = p.diabetesType||'Type 2';
+  document.getElementById('p-hba1c').value = p.hba1c||'';
+  document.getElementById('p-sev-r').value  = p.sevRight||p.severity||'mild';
+  document.getElementById('p-sev-l').value  = p.sevLeft||p.severity||'mild';
+  document.getElementById('p-va-r').value  = p.vaRight||'';
+  document.getElementById('p-va-l').value  = p.vaLeft||'';
+  // Fallback: if saved value not in list, add it temporarily
+  ['p-va-r','p-va-l'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel.value === '' && sel.getAttribute('data-val')) {
+      const opt = document.createElement('option');
+      opt.value = opt.textContent = sel.getAttribute('data-val');
+      sel.appendChild(opt);
+      sel.value = opt.value;
+    }
+  });
+  document.getElementById('p-ref').value   = p.referrer||'';
+  document.getElementById('p-treat').value = p.otherTreatment||'';
+  document.getElementById('p-last').value  = p.lastVisit||'';
+  document.getElementById('p-next').value  = p.nextVisit||'';
+  document.getElementById('p-status').value= p.status||'active';
+  document.getElementById('p-notes').value = p.notes||'';
+  document.getElementById('auto-note').style.display = 'none';
+  const injs = (p.injections||'').split(', ');
+  const lsrs = (p.lasers||'').split(', ');
+  document.querySelectorAll('#inj-group input').forEach(cb => cb.checked = injs.includes(cb.value));
+  document.querySelectorAll('#laser-group input').forEach(cb => cb.checked = lsrs.includes(cb.value));
+  closePanel('panel-det');
+  openPanel('panel-add');
+}
+
+// ══════════════════════════════════════════════
+// RENDER PATIENTS
+// ══════════════════════════════════════════════
+function renderPatients(filter='') {
+  const el = document.getElementById('pat-list');
+  const order = {overdue:0,week:1,month:2,ok:3,inactive:4};
+  let arr = patients
+    .filter(p=>`${p.first} ${p.last} ${p.phone} ${p.membership||''}`.toLowerCase().includes(filter.toLowerCase()))
+    .sort((a,b)=>{
+      const sa=getStatus(a),sb=getStatus(b);
+      if(order[sa]!==order[sb]) return order[sa]-order[sb];
+      return new Date(a.nextVisit||'9999')-new Date(b.nextVisit||'9999');
+    });
+
+  if (!arr.length) {
+    el.innerHTML=`<div class="empty"><div class="empty-icon">👥</div><div class="empty-title">${filter?'No matches':'No patients yet'}</div></div>`;
+    return;
+  }
+
+  el.innerHTML = arr.map(p => {
+    const s = getStatus(p);
+    const docs = documents.filter(d=>d.patientId===p.id).length;
+    return `<div class="pat-row s-${s}" onclick="openDetail('${p.id}')">
+      <div class="avatar">${initials(p)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="pat-name">${p.first} ${p.last}</div>
+        <div class="pat-meta">${p.rrcId?'<b>'+p.rrcId+'</b> · ':''}${p.membership?p.membership+' · ':''}${p.phone}${docs?' · 📁'+docs:''}</div>
+        <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap"><span style="font-size:10px;color:var(--muted)">RE:</span>${sevBadge(p.sevRight||p.severity||'')} <span style="font-size:10px;color:var(--muted)">LE:</span>${sevBadge(p.sevLeft||p.severity||'')}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">${statusPill(p)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// PATIENT DETAIL
+// ══════════════════════════════════════════════
+function openDetail(id) {
+  const p = patients.find(x=>x.id===id); if(!p) return;
+  document.getElementById('det-title').textContent = `${p.first} ${p.last}`;
+  const s = getStatus(p); const d = daysDiff(p.nextVisit);
+  const alerts = {
+    overdue:`<div class="det-alert" style="background:var(--red-bg);color:var(--red);border:1px solid var(--red-b)">🔴 OVERDUE — Missed appointment on ${fmtDate(p.nextVisit)}. Call immediately.</div>`,
+    week:`<div class="det-alert" style="background:var(--yel-bg);color:var(--yellow);border:1px solid var(--yel-b)">🟡 Due in ${d} day${d!==1?'s':''} — Confirm appointment now.</div>`,
+    month:`<div class="det-alert" style="background:var(--ora-bg);color:var(--orange);border:1px solid var(--ora-b)">🟠 Due within 30 days — Send reminder.</div>`,
+    inactive:`<div class="det-alert" style="background:var(--gry-bg);color:var(--grey);border:1px solid var(--gry-b)">⚫ Lost to Follow-Up — urgent outreach needed.</div>`,
+    ok:''
+  };
+
+  const patDocs = documents.filter(d=>d.patientId===id);
+  const patVisits = (visits[id]||[]).sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+  document.getElementById('det-body').innerHTML = `
+    ${alerts[s]||''}
+    <div class="det-sec">
+      <div class="sec-title">Personal</div>
+      <div class="det-row"><div class="det-k">Name</div><div class="det-v">${p.first} ${p.last}</div></div>
+      <div class="det-row"><div class="det-k">REC ID</div><div class="det-v">${p.membership||'—'}</div></div>
+      <div class="det-row"><div class="det-k">RRC ID</div><div class="det-v">${p.rrcId ? '<span style="font-weight:700;color:var(--teal-dark)">'+p.rrcId+'</span>' : '—'}</div></div>
+      <div class="det-row"><div class="det-k">DOB</div><div class="det-v">${fmtDate(p.dob)||(p.age?'Age: '+p.age+' yrs':'—')} ${p.dob?'('+ageStr(p.dob)+')':''}</div></div>
+      <div class="det-row"><div class="det-k">Gender</div><div class="det-v">${p.gender}</div></div>
+      <div class="det-row"><div class="det-k">Phone</div><div class="det-v">${p.phone}</div></div>
+      <div class="det-row"><div class="det-k">Email</div><div class="det-v">${p.email||'—'}</div></div>
+      <div class="det-row"><div class="det-k">Address</div><div class="det-v">${p.address||'—'}</div></div>
+    </div>
+    <div class="det-sec">
+      <div class="sec-title">Clinical</div>
+      <div class="det-row"><div class="det-k">Right Eye</div><div class="det-v">${sevBadge(p.sevRight||p.severity||'')}</div></div>
+      <div class="det-row"><div class="det-k">Left Eye</div><div class="det-v">${sevBadge(p.sevLeft||p.severity||'')}</div></div>
+      <div class="det-row"><div class="det-k">Worst Eye</div><div class="det-v">${sevBadge(worstSev(p.sevRight,p.sevLeft))}</div></div>
+      <div class="det-row"><div class="det-k">Diabetes</div><div class="det-v">${p.diabetesType}</div></div>
+      <div class="det-row"><div class="det-k">HbA1c</div><div class="det-v">${p.hba1c?p.hba1c+'%':'—'}</div></div>
+      <div class="det-row"><div class="det-k">VA Right Eye</div><div class="det-v">${p.vaRight||'—'}</div></div>
+      <div class="det-row"><div class="det-k">VA Left Eye</div><div class="det-v">${p.vaLeft||'—'}</div></div>
+      <div class="det-row"><div class="det-k">Referrer</div><div class="det-v">${p.referrer||'—'}</div></div>
+    </div>
+    <div class="det-sec">
+      <div class="sec-title">Treatment</div>
+      <div class="det-row"><div class="det-k">Injections</div><div class="det-v">${p.injections||'—'}</div></div>
+      <div class="det-row"><div class="det-k">Laser</div><div class="det-v">${p.lasers||'—'}</div></div>
+      <div class="det-row"><div class="det-k">Other</div><div class="det-v">${p.otherTreatment||'—'}</div></div>
+    </div>
+    <div class="det-sec">
+      <div class="sec-title">Follow-Up</div>
+      <div class="det-row"><div class="det-k">Last Visit</div><div class="det-v">${fmtDate(p.lastVisit)}</div></div>
+      <div class="det-row"><div class="det-k">Next Visit</div><div class="det-v">${fmtDate(p.nextVisit)}</div></div>
+      <div class="det-row"><div class="det-k">Status</div><div class="det-v">${statusPill(p)}</div></div>
+    </div>
+    ${p.notes?`<div class="det-sec"><div class="sec-title">Notes</div><div style="font-size:13px;line-height:1.7">${p.notes}</div></div>`:''}
+    <div class="det-sec">
+      <div class="sec-title">Audit</div>
+      <div class="det-row"><div class="det-k">Entered by</div><div class="det-v">${p.enteredBy||'—'}</div></div>
+      <div class="det-row"><div class="det-k">Entered at</div><div class="det-v">${fmtDateTime(p.enteredAt)}</div></div>
+      <div class="det-row"><div class="det-k">Updated by</div><div class="det-v">${p.updatedBy||'—'}</div></div>
+      <div class="det-row"><div class="det-k">Updated at</div><div class="det-v">${fmtDateTime(p.updatedAt)}</div></div>
+    </div>
+    <div class="det-sec">
+      <div class="sec-title" style="display:flex;justify-content:space-between;align-items:center">
+        <span>📋 Visit History <span class="visit-count-badge">${patVisits.length}</span></span>
+        <button class="btn btn-primary" style="font-size:11px;padding:5px 12px" onclick="openVisitPanel('${id}')">+ Add Visit</button>
+      </div>
+      ${patVisits.length ? patVisits.slice().reverse().map(v=>`
+        <div class="visit-card">
+          <div class="visit-hdr">
+            <div class="visit-date">📅 ${fmtDate(v.date)}</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              ${v.nextVisit ? '<span style="font-size:10px;background:var(--teal-light);color:var(--teal);padding:2px 7px;border-radius:10px;font-weight:600">Next: '+fmtDate(v.nextVisit)+'</span>' : ''}
+              <div class="visit-by">by ${v.recordedBy||'—'}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center">
+            <span style="font-size:10px;color:var(--muted);font-weight:700">RE:</span>${sevBadge(v.sevRight||'')}
+            <span style="font-size:10px;color:var(--muted);font-weight:700;margin-left:4px">LE:</span>${sevBadge(v.sevLeft||'')}
+          </div>
+          <div class="visit-grid">
+            <div><div class="visit-key">VA Right Eye</div><div class="visit-val">${v.vaRight||'—'}</div></div>
+            <div><div class="visit-key">VA Left Eye</div><div class="visit-val">${v.vaLeft||'—'}</div></div>
+            <div><div class="visit-key">HbA1c</div><div class="visit-val">${v.hba1c?v.hba1c+'%':'—'}</div></div>
+            <div><div class="visit-key">Next Appointment</div><div class="visit-val">${fmtDate(v.nextVisit)}</div></div>
+          </div>
+          ${(v.injections||v.lasers||v.otherTreat) ? `<div class="visit-treat">
+            ${v.injections?'<span><b>💉 Injections:</b> '+v.injections+'</span><br>':''}
+            ${v.lasers?'<span><b>⚡ Laser:</b> '+v.lasers+'</span><br>':''}
+            ${v.otherTreat?'<span><b>🔧 Other:</b> '+v.otherTreat+'</span>':''}
+          </div>` : ''}
+          ${v.notes?`<div class="visit-notes">📝 ${v.notes}</div>`:''}
+        </div>`).join('') : '<div style="font-size:13px;color:var(--muted);padding:8px 0">No visits recorded yet. Tap + Add Visit to begin.</div>'}
+    </div>
+    <div class="det-sec">
+      <div class="sec-title">Documents (${patDocs.length})</div>
+      ${patDocs.length ? patDocs.map(d=>`
+        <div class="doc-item">
+          <div>${docIcon(d.type)}</div>
+          <div style="flex:1"><div style="font-weight:600;font-size:13px">${d.name}</div>
+          <div style="font-size:11px;color:var(--muted)">${d.type} · ${fmtDate(d.date)} · by ${d.uploadedBy||'—'}</div></div>
+        </div>`).join('') : '<div style="font-size:13px;color:var(--muted)">No documents.</div>'}
+    </div>`;
+
+  document.getElementById('det-del').onclick  = ()=>deletePatient(id);
+  document.getElementById('det-edit').onclick = ()=>openEditPanel(id);
+  openPanel('panel-det');
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard() {
+  const c={overdue:0,week:0,month:0,ok:0,inactive:0};
+  patients.forEach(p=>{ c[getStatus(p)]++; });
+  document.getElementById('st-total').textContent = patients.length;
+  document.getElementById('st-od').textContent = c.overdue;
+  document.getElementById('st-wk').textContent = c.week;
+  document.getElementById('st-mo').textContent = c.month;
+  document.getElementById('st-in').textContent = c.inactive;
+  updateBadge(c.overdue + c.week);
+
+  const makeRows = arr => arr.map(p=>`
+    <div class="pat-row s-${getStatus(p)}" onclick="openDetail('${p.id}')">
+      <div class="avatar">${initials(p)}</div>
+      <div style="flex:1"><div class="pat-name">${p.first} ${p.last}</div><div class="pat-meta">${p.phone}</div></div>
+      ${statusPill(p)}
+    </div>`).join('');
+
+  const od = patients.filter(p=>getStatus(p)==='overdue').sort((a,b)=>new Date(a.nextVisit)-new Date(b.nextVisit));
+  document.getElementById('d-overdue').innerHTML = od.length ? makeRows(od) : '<div class="empty"><div class="empty-icon">✅</div><div class="empty-title">None overdue</div></div>';
+
+  const wk = patients.filter(p=>getStatus(p)==='week').sort((a,b)=>new Date(a.nextVisit)-new Date(b.nextVisit));
+  document.getElementById('d-week').innerHTML = wk.length ? makeRows(wk) : '<div class="empty"><div class="empty-icon">📅</div><div class="empty-title">None this week</div></div>';
+
+  // Severity chart
+  const sevs={nodr:0,mild:0,moderate:0,severe:0,verysevere:0,proliferative:0,highrisk:0,endstage:0};
+  patients.forEach(p=>{ const ws=worstSev(p.sevRight,p.sevLeft); if(sevs[ws]!==undefined) sevs[ws]++; });
+  const total = patients.length||1;
+  const sev = document.getElementById('sev-chart');
+  if (!patients.length) { sev.innerHTML='<div style="color:var(--muted);font-size:13px">Add patients to see.</div>'; return; }
+  const colors={nodr:'#1b5e20',mild:'#2e7d32',moderate:'#7a5000',severe:'#9b1c1c',verysevere:'#880e4f',proliferative:'#6a1b9a',highrisk:'#7f0000',endstage:'#2d0000'};
+  const labels={nodr:'No DR',mild:'Mild NPDR',moderate:'Moderate NPDR',severe:'Severe NPDR',verysevere:'Very Severe NPDR',proliferative:'Proliferative DR',highrisk:'High Risk PDR',endstage:'End Stage DR'};
+  sev.innerHTML = Object.keys(sevs).map(s=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+        <span style="font-weight:600">${labels[s]}</span>
+        <span style="color:var(--muted)">${sevs[s]} (${Math.round(sevs[s]/total*100)}%)</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${sevs[s]/total*100}%;background:${colors[s]}"></div></div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// REMINDERS
+// ══════════════════════════════════════════════
+function renderReminders() {
+  const order={overdue:0,inactive:1,week:2,month:3,ok:4};
+  const sorted = [...patients].sort((a,b)=>{
+    const sa=getStatus(a),sb=getStatus(b);
+    if(order[sa]!==order[sb]) return order[sa]-order[sb];
+    return new Date(a.nextVisit||'9999')-new Date(b.nextVisit||'9999');
+  });
+
+  const el = document.getElementById('rem-list');
+  if (!sorted.length) { el.innerHTML='<div class="empty"><div class="empty-icon">🔔</div><div class="empty-title">No reminders</div></div>'; return; }
+
+  const clsMap={overdue:'r-overdue',week:'r-week',month:'r-month',ok:'r-ok',inactive:'r-inactive'};
+  const dotMap={overdue:'var(--red)',week:'#eab308',month:'#f97316',ok:'var(--teal)',inactive:'#9ca3af'};
+  const actMap={
+    overdue:'📞 Call immediately',week:'📲 Confirm appointment',
+    month:'✉️ Send reminder',ok:'✅ No action needed',inactive:'🚨 Urgent outreach'
+  };
+
+  el.innerHTML = sorted.map(p=>{
+    const s=getStatus(p); const d=daysDiff(p.nextVisit);
+    const tl = s==='overdue'?`Overdue ${Math.abs(d)}d`:s==='week'?d===0?'TODAY':`${d}d`:s==='month'?`${d}d`:`${p.nextVisit?d+'d':'—'}`;
+    return `<div class="rem-card ${clsMap[s]}" onclick="openDetail('${p.id}')">
+      <div style="width:10px;height:10px;border-radius:50%;background:${dotMap[s]};flex-shrink:0;margin-top:4px"></div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px">${p.first} ${p.last}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${p.rrcId?'<b>'+p.rrcId+'</b> · ':''}${p.membership?p.membership+' · ':''}${p.phone}</div>
+        <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap"><span style="font-size:10px;color:var(--muted)">RE:</span>${sevBadge(p.sevRight||p.severity||'')} <span style="font-size:10px;color:var(--muted)">LE:</span>${sevBadge(p.sevLeft||p.severity||'')}</div>
+        <div style="font-size:12px;font-weight:600;margin-top:6px">${actMap[s]}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        ${statusPill(p)}
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">${tl}</div>
+        <div style="font-size:11px;color:var(--muted)">${p.nextVisit?fmtDate(p.nextVisit):''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateBadge(n) {
+  const b = document.getElementById('rem-badge');
+  b.textContent = n;
+  b.style.display = n > 0 ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════════════
+// DOCUMENTS
+// ══════════════════════════════════════════════
+function renderDocuments(filter='') {
+  const sel = document.getElementById('doc-pat');
+  sel.innerHTML = '<option value="">— Select patient —</option>' +
+    patients.map(p=>`<option value="${p.id}">${p.first} ${p.last}${p.rrcId?' · '+p.rrcId:p.membership?' ('+p.membership+')':''}</option>`).join('');
+
+  let arr = documents.filter(d=>`${d.name} ${d.type} ${d.patientName}`.toLowerCase().includes(filter.toLowerCase()));
+  arr.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const el = document.getElementById('doc-list');
+  if (!arr.length) { el.innerHTML='<div class="empty"><div class="empty-icon">📁</div><div class="empty-title">No documents</div></div>'; return; }
+  el.innerHTML = arr.map(d=>`
+    <div class="doc-item">
+      <div style="font-size:22px">${docIcon(d.type)}</div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">${d.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${d.patientName} · ${d.type} · ${fmtDate(d.date)} · by ${d.uploadedBy||'—'}</div>
+        ${d.notes?`<div style="font-size:12px;margin-top:2px">${d.notes}</div>`:''}
+      </div>
+      <button class="btn btn-danger" style="font-size:12px;padding:5px 8px;flex-shrink:0" onclick="event.stopPropagation();deleteDoc('${d.id}')">🗑</button>
+    </div>`).join('');
+}
+
+function selectFile(input) {
+  if (!input.files[0]) return;
+  selFile = input.files[0];
+  document.getElementById('file-prev').style.display = 'block';
+  document.getElementById('fn').textContent = selFile.name;
+  document.getElementById('fs').textContent = (selFile.size/1024).toFixed(1)+' KB';
+}
+
+async function uploadDoc() {
+  const patId = document.getElementById('doc-pat').value;
+  const type  = document.getElementById('doc-type').value;
+  const notes = document.getElementById('doc-notes').value.trim();
+  if (!patId) { toast('Select a patient','⚠️'); return; }
+  if (!selFile) { toast('Choose a file','⚠️'); return; }
+  const pat = patients.find(p=>p.id===patId);
+  const doc = {
+    id:uid(), patientId:patId,
+    patientName:`${pat.first} ${pat.last}`,
+    name:selFile.name, type, notes,
+    size:selFile.size, date:toDay(),
+    uploadedBy: currentUser.username
+  };
+  documents.push(doc);
+  persist();
+  selFile = null;
+  document.getElementById('file-prev').style.display = 'none';
+  document.getElementById('file-in').value = '';
+  document.getElementById('doc-notes').value = '';
+  toast('Document uploaded','📁');
+  pushDoc(doc);
+  renderDocuments();
+}
+
+async function deleteDoc(id) {
+  if (!confirm('Delete this document?')) return;
+  documents = documents.filter(d=>d.id!==id);
+  persist();
+  toast('Deleted','🗑️');
+  pushDeleteDoc(id);
+  renderDocuments();
+}
+
+// ══════════════════════════════════════════════
+// GOOGLE SHEETS SYNC
+// ══════════════════════════════════════════════
+function setSyncUI(state, label) {
+  document.getElementById('sdot').className = 'sdot ' + state;
+  document.getElementById('slbl').textContent = label;
+}
+function logSync(msg) {
+  const el = document.getElementById('sync-log');
+  el.innerHTML += `\n[${new Date().toLocaleTimeString()}] ${msg}`;
+  el.scrollTop = el.scrollHeight;
+}
+
+async function callScript(payload) {
+  const url = config.url || HARDCODED_URL;
+  if (!url) return null;
+  try {
+    // Use GET with encoded payload — fully CORS-safe with Apps Script
+    const qs = url + '?payload=' + encodeURIComponent(JSON.stringify(payload));
+    const r  = await fetch(qs, { method:'GET', redirect:'follow' });
+    if (!r.ok) return null;
+    const txt = await r.text();
+    try { return JSON.parse(txt); } catch(e) { return {status:'ok'}; }
+  } catch(e) { console.error('callScript error:', e); return null; }
+}
+
+async function syncNow() {
+  if (!config.url) { logSync('❌ No URL configured'); setSyncUI('err','Not configured'); return; }
+  setSyncUI('busy','Syncing…');
+  logSync('⟳ Fetching…');
+  try {
+    // Apps Script GET redirects — fetch with redirect:follow and parse text
+    const r = await fetch(config.url + '?action=getAll', {
+      method: 'GET',
+      redirect: 'follow'
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const text = await r.text();
+    let data;
+    try { data = JSON.parse(text); }
+    catch(pe) { throw new Error('Invalid response from script. Check deployment settings.'); }
+    if (data.patients) { patients = data.patients; localStorage.setItem('rrc_patients',JSON.stringify(patients)); }
+    if (data.docs) { documents = data.docs; localStorage.setItem('rrc_docs',JSON.stringify(documents)); }
+    if (data.visits) {
+      // Rebuild visits object { patientId: [visits] }
+      const vmap = {};
+      data.visits.forEach(v => { if(!vmap[v.patientId]) vmap[v.patientId]=[]; vmap[v.patientId].push(v); });
+      visits = vmap;
+      localStorage.setItem('rrc_visits', JSON.stringify(visits));
+    }
+    // Sync staff accounts from sheet so all devices share same accounts
+    if (data.staff) {
+      try {
+        const parsed = JSON.parse(data.staff);
+        console.log('[RRC] syncNow staff received:', parsed.map(s=>s.username));
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          staff = parsed;
+          localStorage.setItem('rrc_staff', JSON.stringify(staff));
+          if (document.getElementById('staff-list')) renderStaff();
+          logSync('✅ Staff: ' + staff.map(s=>s.username).join(', '));
+        }
+      } catch(e) { console.warn('[RRC] Staff parse error:', e); }
+    } else {
+      console.warn('[RRC] syncNow: no staff data returned from sheet');
+      logSync('⚠️ No staff data in sheet yet — add a staff member to sync');
+    }
+    setSyncUI('ok','Synced '+new Date().toLocaleTimeString());
+    logSync(`✅ ${patients.length} patients, ${documents.length} docs.`);
+    renderAll();
+  } catch(e) {
+    setSyncUI('err','Failed');
+    logSync('❌ '+e.message);
+    toast('Sync failed — using local data','⚠️');
+  }
+}
+
+async function testConn() {
+  if (!config.url) { toast('Enter URL first','⚠️'); return; }
+  setSyncUI('busy','Testing…');
+  try {
+    const r = await fetch(config.url + '?action=getAll', { method:'GET', redirect:'follow' });
+    if (r.ok) {
+      const t = await r.text();
+      if (t.includes('{')) { setSyncUI('ok','Connected!'); logSync('✅ Connection OK'); toast('Connection successful! ✅','✅'); }
+      else throw new Error('Unexpected response');
+    } else throw new Error('HTTP ' + r.status);
+  } catch(e) { setSyncUI('err','Failed'); logSync('❌ '+e.message); toast('Failed: '+e.message,'❌'); }
+}
+
+async function pushStaff() {
+  const payload = { action:'upsertStaff', data:{ id:'staff_accounts', accounts: JSON.stringify(staff) } };
+  console.log('[RRC] Pushing staff to Google Sheets:', staff.map(s=>s.username));
+  try {
+    const result = await callScript(payload);
+    console.log('[RRC] pushStaff result:', result);
+    logSync('↑ Staff synced: ' + staff.map(s=>s.username).join(', '));
+    toast('Staff accounts saved to Google Sheets ✅', '✅');
+  } catch(e) {
+    console.error('[RRC] pushStaff error:', e);
+    toast('Staff sync failed — will retry', '⚠️');
+    setTimeout(() => callScript(payload), 3000);
+  }
+}
+
+async function pushPatient(p) {
+  const r = await callScript({action:'upsertPatient', data:p});
+  if (r) { setSyncUI('ok','Synced'); logSync('↑ Patient: '+p.first+' '+p.last); }
+  else if(config.url) { setSyncUI('err','Sync error'); logSync('⚠️ Push failed (offline?)'); }
+}
+async function pushDeletePatient(id) { await callScript({action:'deletePatient',id}); logSync('🗑 Patient: '+id); }
+async function pushDoc(d) { await callScript({action:'upsertDoc', data:d}); logSync('↑ Doc: '+d.name); }
+async function pushDeleteDoc(id) { await callScript({action:'deleteDoc',id}); logSync('🗑 Doc: '+id); }
+
+function saveConfig() {
+  config.url = document.getElementById('cfg-url').value.trim();
+  config.sid = document.getElementById('cfg-sid').value.trim();
+  localStorage.setItem('rrc_config', JSON.stringify(config));
+  toast('Config saved','💾');
+  syncNow();
+}
+
+function loadConfigUI() {
+  if (config.url) document.getElementById('cfg-url').value = config.url;
+  if (config.sid) document.getElementById('cfg-sid').value = config.sid;
+}
+
+// ══════════════════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════════════════
+// ── DOB / AGE helpers ─────────────────────────
+function dobChanged() {
+  const dob = document.getElementById('p-dob').value;
+  if (!dob) { document.getElementById('p-age').value=''; document.getElementById('dob-calc-note').textContent=''; return; }
+  const age = Math.floor((new Date() - new Date(dob)) / (365.25*24*3600*1000));
+  document.getElementById('p-age').value = age;
+  document.getElementById('dob-calc-note').textContent = age + ' yrs';
+}
+function ageChanged() {
+  const age = parseInt(document.getElementById('p-age').value);
+  const noteEl = document.getElementById('dob-calc-note');
+  if (!age || age < 1 || age > 120) { noteEl.textContent=''; return; }
+  // Estimate DOB as Jan 1 of birth year
+  const birthYear = new Date().getFullYear() - age;
+  const estDob = birthYear + '-01-01';
+  document.getElementById('p-dob').value = estDob;
+  noteEl.textContent = 'Est. born ' + birthYear;
+}
+
+// Persist hardcoded config to localStorage so it survives refreshes on all browsers
+(function ensureConfig() {
+  const stored = JSON.parse(localStorage.getItem('rrc_config') || '{}');
+  if (!stored.url || !stored.sheetId) {
+    stored.url     = config.url;
+    stored.sheetId = config.sheetId;
+    localStorage.setItem('rrc_config', JSON.stringify(stored));
+  }
+})();
+
+function renderAll() {
+  renderDashboard();
+  renderPatients();
+  renderReminders();
+  renderDocuments();
+}
+
+// ── VISIT LOG ──────────────────────────
+let visits = JSON.parse(localStorage.getItem('rrc_visits') || '{}');
+// visits = { patientId: [ {visitObj}, ... ] }
+
+function persistVisits() {
+  localStorage.setItem('rrc_visits', JSON.stringify(visits));
+}
+
+let visitPatientId = null;
+
+function openVisitPanel(patientId) {
+  visitPatientId = patientId;
+  const p = patients.find(x=>x.id===patientId);
+  if (!p) return;
+  document.getElementById('visit-patient-name').textContent = p.first + ' ' + p.last + (p.membership ? '  •  ' + p.membership : '');
+  // Pre-fill with patient's current values
+  document.getElementById('v-date').value = toDay();
+  document.getElementById('v-sev-r').value = p.sevRight || p.severity || '';
+  document.getElementById('v-sev-l').value = p.sevLeft  || p.severity || '';
+  document.getElementById('v-va-r').value  = p.vaRight || '';
+  document.getElementById('v-va-l').value  = p.vaLeft  || '';
+  document.getElementById('v-hba1c').value = p.hba1c || '';
+  document.getElementById('v-next').value  = p.nextVisit || '';
+  document.getElementById('v-notes').value = '';
+  document.getElementById('v-treat').value = '';
+  document.getElementById('v-auto-note').style.display = 'none';
+  document.querySelectorAll('#v-inj-group input, #v-laser-group input').forEach(cb=>cb.checked=false);
+  closePanel('panel-det');
+  openPanel('panel-visit');
+}
+
+async function saveVisit() {
+  const date = document.getElementById('v-date').value;
+  if (!date) { toast('Please enter visit date','⚠️'); return; }
+  const p = patients.find(x=>x.id===visitPatientId);
+  if (!p) return;
+
+  const sevR = document.getElementById('v-sev-r').value;
+  const sevL = document.getElementById('v-sev-l').value;
+  const nextVisit = document.getElementById('v-next').value;
+
+  const visit = {
+    id: uid(),
+    patientId: visitPatientId,
+    date,
+    sevRight:   sevR,
+    sevLeft:    sevL,
+    vaRight:    document.getElementById('v-va-r').value.trim(),
+    vaLeft:     document.getElementById('v-va-l').value.trim(),
+    hba1c:      document.getElementById('v-hba1c').value,
+    injections: Array.from(document.querySelectorAll('#v-inj-group input:checked')).map(c=>c.value).join(', '),
+    lasers:     Array.from(document.querySelectorAll('#v-laser-group input:checked')).map(c=>c.value).join(', '),
+    otherTreat: document.getElementById('v-treat').value.trim(),
+    nextVisit,
+    notes:      document.getElementById('v-notes').value.trim(),
+    recordedBy: currentUser.username,
+    recordedAt: new Date().toISOString()
+  };
+
+  if (!visits[visitPatientId]) visits[visitPatientId] = [];
+  visits[visitPatientId].push(visit);
+  persistVisits();
+
+  // Update the patient's current severity, VA, HbA1c, last/next visit
+  const idx = patients.findIndex(x=>x.id===visitPatientId);
+  if (idx >= 0) {
+    // Update severity — record old severity for change detection
+    const oldSevR = patients[idx].sevRight || patients[idx].severity || '';
+    const oldSevL = patients[idx].sevLeft  || patients[idx].severity || '';
+    if (sevR) patients[idx].sevRight = sevR;
+    if (sevL) patients[idx].sevLeft  = sevL;
+    if (sevR || sevL) {
+      patients[idx].severity = worstSev(sevR||oldSevR, sevL||oldSevL);
+    }
+    if (visit.vaRight) patients[idx].vaRight = visit.vaRight;
+    if (visit.vaLeft)  patients[idx].vaLeft  = visit.vaLeft;
+    if (visit.hba1c)   patients[idx].hba1c   = visit.hba1c;
+    patients[idx].lastVisit  = date;
+    if (nextVisit) patients[idx].nextVisit = nextVisit;
+    patients[idx].updatedBy  = currentUser.username;
+    patients[idx].updatedAt  = new Date().toISOString();
+    persist();
+    pushPatient(patients[idx]);
+  }
+
+  // Sync visit to Google Sheets
+  await callScript({ action:'upsertVisit', data: visit });
+
+  closePanel('panel-visit');
+  toast('Visit recorded for ' + p.first,'📋');
+  renderAll();
+}
+
+// ── REC ID FORMAT ─────────────────────
+function fmtREC(input) {
+  let v = input.value.toUpperCase();
+  const digits = v.replace(/[^0-9]/g,'').slice(0,10);
+  input.value = 'REC' + digits;
+}
+function fmtRRC(input) {
+  let v = input.value.toUpperCase();
+  const digits = v.replace(/[^0-9]/g,'').slice(0,10);
+  input.value = 'RRC' + digits;
+}
+
+// ── SCANNER ─────────────────────────────────────────
+let scanTargetField = null;   // which input to fill
+let scanStream = null;        // camera stream
+let scanAnimFrame = null;     // requestAnimationFrame handle
+let scanMode = 'form';        // 'form' | 'search'
+
+function openScanner(fieldId) {
+  scanTargetField = fieldId;
+  scanMode = 'form';
+  document.getElementById('scan-title').textContent = '📷 Scan RRC ID';
+  document.getElementById('scan-manual-input').value = '';
+  document.getElementById('scan-manual-result').style.display = 'none';
+  document.getElementById('scan-status').textContent = 'Point camera at QR code or barcode';
+  document.getElementById('scan-start-btn').style.display = 'block';
+  switchScanTab('camera');
+  openPanel('panel-scan');
+}
+
+function openScannerForSearch() {
+  scanTargetField = null;
+  scanMode = 'search';
+  document.getElementById('scan-title').textContent = '📷 Scan to Find Patient';
+  document.getElementById('scan-manual-input').value = '';
+  document.getElementById('scan-manual-result').style.display = 'none';
+  document.getElementById('scan-status').textContent = 'Point camera at patient membership card';
+  document.getElementById('scan-start-btn').style.display = 'block';
+  switchScanTab('camera');
+  openPanel('panel-scan');
+}
+
+function switchScanTab(tab) {
+  document.getElementById('tab-camera').classList.toggle('active', tab==='camera');
+  document.getElementById('tab-manual').classList.toggle('active', tab==='manual');
+  document.getElementById('scan-camera-view').style.display = tab==='camera' ? 'block' : 'none';
+  document.getElementById('scan-manual-view').style.display = tab==='manual' ? 'block' : 'none';
+  if (tab !== 'camera') stopScan();
+  if (tab === 'manual') {
+    setTimeout(()=>document.getElementById('scan-manual-input').focus(), 100);
+  }
+}
+
+async function startCamera() {
+  const btn = document.getElementById('scan-start-btn');
+  btn.textContent = 'Starting…';
+  btn.disabled = true;
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width:{ideal:1280}, height:{ideal:720} }
+    });
+    const video = document.getElementById('scan-video');
+    video.srcObject = scanStream;
+    await video.play();
+    btn.style.display = 'none';
+    document.getElementById('scan-status').textContent = '🔍 Scanning…';
+    scanAnimFrame = requestAnimationFrame(scanFrame);
+  } catch(e) {
+    btn.textContent = 'Start Camera';
+    btn.disabled = false;
+    document.getElementById('scan-status').textContent = '❌ Camera access denied. Use the Manual tab instead.';
+  }
+}
+
+function scanFrame() {
+  const video = document.getElementById('scan-video');
+  if (video.readyState !== video.HAVE_ENOUGH_DATA) {
+    scanAnimFrame = requestAnimationFrame(scanFrame);
+    return;
+  }
+  const canvas = document.getElementById('scan-canvas');
+  canvas.width  = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+  // Use BarcodeDetector if available (modern browsers)
+  if ('BarcodeDetector' in window) {
+    const bd = new BarcodeDetector({ formats: ['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e','data_matrix','pdf417','aztec'] });
+    bd.detect(canvas).then(codes => {
+      if (codes.length > 0) {
+        const raw = codes[0].rawValue.trim();
+        handleScannedValue(raw);
+      } else {
+        scanAnimFrame = requestAnimationFrame(scanFrame);
+      }
+    }).catch(()=>{ scanAnimFrame = requestAnimationFrame(scanFrame); });
+  } else {
+    // Fallback: try jsQR via CDN (loaded dynamically)
+    if (window.jsQR) {
+      const code = jsQR(imageData.data, imageData.width, imageData.height);
+      if (code) {
+        handleScannedValue(code.data.trim());
+      } else {
+        scanAnimFrame = requestAnimationFrame(scanFrame);
+      }
+    } else {
+      loadJsQR().then(()=>{ scanAnimFrame = requestAnimationFrame(scanFrame); });
+    }
+  }
+}
+
+function loadJsQR() {
+  return new Promise((res) => {
+    if (window.jsQR) return res();
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';
+    s.onload = res;
+    document.head.appendChild(s);
+  });
+}
+
+function stopScan() {
+  if (scanAnimFrame) { cancelAnimationFrame(scanAnimFrame); scanAnimFrame = null; }
+  if (scanStream) { scanStream.getTracks().forEach(t=>t.stop()); scanStream = null; }
+  const video = document.getElementById('scan-video');
+  video.srcObject = null;
+  const btn = document.getElementById('scan-start-btn');
+  if (btn) { btn.textContent = 'Start Camera'; btn.disabled = false; btn.style.display = 'block'; }
+}
+
+function handleScannedValue(raw) {
+  stopScan();
+  // Normalise — accept RRC..., rrc..., or plain digits
+  let id = raw.toUpperCase();
+  if (!id.startsWith('RRC') && !id.startsWith('REC')) {
+    // plain digits → treat as RRC
+    id = 'RRC' + id.replace(/[^0-9]/g,'').slice(0,10);
+  }
+
+  if (scanMode === 'form') {
+    // Fill the target form field
+    if (scanTargetField) document.getElementById(scanTargetField).value = id;
+    toast('Scanned: ' + id, '✅');
+    stopScan();
+    closePanel('panel-scan');
+  } else {
+    // Search mode — find patient
+    handleScanSearch(id);
+  }
+}
+
+function handleScanSearch(id) {
+  const found = patients.find(p =>
+    (p.rrcId && p.rrcId.toUpperCase() === id.toUpperCase()) ||
+    (p.membership && p.membership.toUpperCase() === id.toUpperCase())
+  );
+  const statusEl = document.getElementById('scan-status');
+  const btn = document.getElementById('scan-start-btn');
+  if (found) {
+    statusEl.innerHTML = '<span style="color:var(--green);font-weight:700">✅ Patient found!</span>';
+    setTimeout(()=>{
+      closePanel('panel-scan');
+      openDetail(found.id);
+    }, 600);
+  } else {
+    statusEl.innerHTML = '<span style="color:var(--red);font-weight:700">❌ ID not found: ' + id + '</span>';
+    btn.textContent = 'Scan Again';
+    btn.style.display = 'block';
+    btn.disabled = false;
+    btn.onclick = startCamera;
+    // Show add new patient option
+    const addBtn = document.createElement('button');
+    addBtn.className = 'btn btn-secondary w-full';
+    addBtn.style.marginTop = '8px';
+    addBtn.textContent = '+ Add as New Patient with this RRC ID';
+    addBtn.onclick = () => {
+      closePanel('panel-scan');
+      openAddPanel();
+      setTimeout(()=>{
+        document.getElementById('p-rrc').value = id;
+      }, 300);
+    };
+    statusEl.after(addBtn);
+  }
+}
+
+// Physical scanner / manual input
+let manualScanTimer = null;
+function onManualScanInput(input) {
+  // Physical barcode scanners send data fast then press Enter
+  // Detect rapid input (> 4 chars in < 200ms) as a scan
+  clearTimeout(manualScanTimer);
+  manualScanTimer = setTimeout(()=>{
+    const v = input.value.trim();
+    if (v.length >= 6) {
+      // Auto-format
+      let id = v.toUpperCase();
+      if (!id.startsWith('RRC') && !id.startsWith('REC')) {
+        id = 'RRC' + id.replace(/[^0-9]/g,'').slice(0,10);
+        input.value = id;
+      }
+      // Show preview
+      const found = patients.find(p =>
+        (p.rrcId && p.rrcId.toUpperCase() === id.toUpperCase()) ||
+        (p.membership && p.membership.toUpperCase() === id.toUpperCase())
+      );
+      const res = document.getElementById('scan-manual-result');
+      if (found) {
+        res.style.display = 'block';
+        res.innerHTML = `<div class="scan-result-card"><div class="scan-result-name">✅ ${found.first} ${found.last}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">${found.rrcId||found.membership||''} · ${found.phone}</div></div>`;
+      } else {
+        res.style.display = 'block';
+        res.innerHTML = `<div class="scan-not-found"><div style="font-weight:700;color:var(--red)">Patient not found</div><div style="font-size:12px;margin-top:4px;color:var(--muted)">ID: ${id}</div></div>`;
+      }
+    }
+  }, 150);
+}
+
+function confirmManualScan() {
+  const id = document.getElementById('scan-manual-input').value.trim().toUpperCase();
+  if (!id) { toast('Please scan or enter an ID','⚠️'); return; }
+
+  if (scanMode === 'form') {
+    if (scanTargetField) document.getElementById(scanTargetField).value = id;
+    closePanel('panel-scan');
+    toast('ID entered: ' + id, '✅');
+  } else {
+    handleScanSearch(id);
+    if (scanMode === 'search') {
+      const found = patients.find(p =>
+        (p.rrcId && p.rrcId.toUpperCase() === id) ||
+        (p.membership && p.membership.toUpperCase() === id)
+      );
+      if (found) {
+        setTimeout(()=>{ closePanel('panel-scan'); openDetail(found.id); }, 500);
+      }
+    }
+  }
+}
+
+// ── SEARCH BAR SCAN BUTTON (on Patients page) ───
+// Already handled via openScannerForSearch()
+
+// Swipe down to close panels
+let touchY = 0;
+document.querySelectorAll('.panel').forEach(panel => {
+  panel.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, {passive:true});
+  panel.addEventListener('touchmove', e => {
+    if (e.touches[0].clientY - touchY > 80) {
+      const overlay = panel.closest('.panel-overlay');
+      if (overlay) closePanel(overlay.id);
+    }
+  }, {passive:true});
+});
+</script>
+</body>
+</html>
